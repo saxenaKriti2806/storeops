@@ -3,6 +3,10 @@ package com.storeops.entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 
 @Entity
 @Table(name = "products")
@@ -11,18 +15,23 @@ public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
+    @NotBlank(message = "Product name is required")
     @Column(nullable = false)
     private String name;
 
     private String description;
 
+    @NotBlank(message = "SKU is required")
     @Column(nullable = false, unique = true)
     private String sku;
 
+    @NotNull(message = "Price is required")
+    @Positive(message = "Price must be greater than zero")
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
+    @NotNull(message = "Quantity is required")
+    @PositiveOrZero(message = "Quantity cannot be negative")
     @Column(nullable = false)
     private Integer quantity;
 
@@ -77,4 +86,5 @@ public class Product {
         this.quantity = quantity;
     }
 }
+
 
