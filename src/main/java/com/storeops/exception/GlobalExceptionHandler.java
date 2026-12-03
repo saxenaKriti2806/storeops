@@ -1,3 +1,4 @@
+
 package com.storeops.exception;
 
 import org.springframework.http.HttpStatus;
@@ -24,13 +25,24 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
     }
+
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<Map<String, String>> handleNotFound(
-        ResourceNotFoundException ex) {
+            ResourceNotFoundException ex) {
 
-    Map<String, String> error = new HashMap<>();
-    error.put("error", ex.getMessage());
+        Map<String, String> error = new HashMap<>();
+        error.put("error", ex.getMessage());
 
-    return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
-}
+        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(DuplicateResourceException.class)
+    public ResponseEntity<Map<String, String>> handleDuplicateResource(
+            DuplicateResourceException ex) {
+
+        Map<String, String> error = new HashMap<>();
+        error.put("error", ex.getMessage());
+
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
+    }
 }
