@@ -37,3 +37,5 @@ build/
 
 # Local secrets
 application-local.properties
+app.log
+startup-error.log
