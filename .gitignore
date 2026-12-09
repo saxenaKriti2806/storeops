@@ -39,3 +39,15 @@ build/
 application-local.properties
 app.log
 startup-error.log
+# Node dependencies
+node_modules/
+**/node_modules/
+
+# Build files
+dist/
+**/dist/
+
+# Environment files
+.env
+.env.*
+!.env.example
