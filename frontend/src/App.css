@@ -439,3 +439,136 @@ td:first-child {
     grid-template-columns: 1fr;
   }
 }
+
+/* Products Page */
+.products-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.products-header h1 {
+  font-size: 26px;
+  font-weight: 750;
+  color: #1e293b;
+  margin-bottom: 7px;
+}
+
+.products-header p {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.products-header > button,
+.product-form button {
+  background: #5b5ce2;
+  color: white;
+  border: none;
+  padding: 11px 17px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.products-header > button:hover,
+.product-form button:hover {
+  background: #4849c7;
+}
+
+.product-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  background: white;
+  border: 1px solid #e8edf3;
+  border-radius: 13px;
+  padding: 22px;
+}
+
+.product-form input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  outline: none;
+  font-size: 13px;
+  color: #1e293b;
+}
+
+.product-form input:focus {
+  border-color: #5b5ce2;
+  box-shadow: 0 0 0 3px #eeeeff;
+}
+
+.product-form button {
+  grid-column: 1 / -1;
+}
+
+.dashboard-section {
+  background: white;
+  border: 1px solid #e8edf3;
+  border-radius: 13px;
+  padding: 22px;
+  overflow-x: auto;
+}
+
+.dashboard-section table {
+  min-width: 650px;
+}
+
+.dashboard-section th {
+  background: #f8fafc;
+  padding: 15px 12px;
+}
+
+.dashboard-section td {
+  padding: 17px 12px;
+  color: #475569;
+}
+
+.dashboard-section tbody tr:hover {
+  background: #fafaff;
+}
+
+.dashboard-section td button {
+  border: none;
+  padding: 7px 12px;
+  margin-right: 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dashboard-section td button:first-child {
+  background: #eeeeff;
+  color: #5b5ce2;
+}
+
+.dashboard-section td button:last-child {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.dashboard-section td button:hover {
+  opacity: 0.8;
+}
+
+@media (max-width: 600px) {
+  .products-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .product-form {
+    grid-template-columns: 1fr;
+  }
+
+  .product-form button {
+    grid-column: auto;
+  }
+}

@@ -20,7 +20,7 @@ const menuItems = [
   { name: "Analytics", icon: BarChart3 },
 ];
 
-function Sidebar() {
+function Sidebar({ activePage, onNavigate }) {
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
@@ -31,27 +31,30 @@ function Sidebar() {
       <p className="menu-label">MAIN MENU</p>
 
       <nav className="sidebar-menu">
-        {menuItems.map((item, index) => {
+        {menuItems.map((item) => {
           const Icon = item.icon;
 
           return (
-            <a
-              href="#"
+            <button
+              type="button"
               key={item.name}
-              className={`menu-item ${index === 0 ? "active" : ""}`}
+              onClick={() => onNavigate(item.name)}
+              className={`menu-item ${
+                activePage === item.name ? "active" : ""
+              }`}
             >
               <Icon size={19} />
               <span>{item.name}</span>
-            </a>
+            </button>
           );
         })}
       </nav>
 
       <div className="sidebar-bottom">
-        <a href="#" className="menu-item">
+        <button type="button" className="menu-item">
           <Settings size={19} />
           <span>Settings</span>
-        </a>
+        </button>
       </div>
     </aside>
   );
