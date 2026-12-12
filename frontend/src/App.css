@@ -572,3 +572,314 @@ td:first-child {
     grid-column: auto;
   }
 }
+
+/* =================================
+   STOReOPS PREMIUM DARK THEME
+================================= */
+
+body {
+  background: #0b0f19;
+  color: #e5e7eb;
+}
+
+.app-layout {
+  background: #0b0f19;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  background: #111827;
+  border-right: 1px solid #263247;
+}
+
+.sidebar-brand h2 {
+  color: #f8fafc;
+}
+
+.brand-icon {
+  background: linear-gradient(135deg, #8b5cf6, #6366f1);
+}
+
+.menu-label {
+  color: #64748b;
+}
+
+.menu-item {
+  color: #9ca3b8;
+}
+
+.menu-item:hover,
+.menu-item.active {
+  background: #292044;
+  color: #a78bfa;
+}
+
+/* Main content */
+.main-content {
+  background: #0b0f19;
+  color: #e5e7eb;
+}
+
+.dashboard-content h1,
+.dashboard-content h2,
+.dashboard-content h3,
+.products-header h1 {
+  color: #f8fafc;
+}
+
+.dashboard-content p,
+.products-header p {
+  color: #94a3b8;
+}
+
+/* Navbar */
+.navbar-heading h2,
+.profile-info strong {
+  color: #f8fafc;
+}
+
+.navbar-heading p,
+.profile-info span {
+  color: #94a3b8;
+}
+
+.search-box,
+.notification-btn {
+  background: #151d2d;
+  border-color: #293449;
+  color: #94a3b8;
+}
+
+.search-box input {
+  background: transparent;
+  color: #f8fafc;
+}
+
+.search-box input::placeholder {
+  color: #64748b;
+}
+
+.profile-avatar {
+  background: #30234f;
+  color: #c4b5fd;
+}
+
+/* Cards */
+.stat-card,
+.content-card,
+.dashboard-section,
+.product-form {
+  background: #151d2d;
+  border: 1px solid #293449;
+  color: #e5e7eb;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.stat-title {
+  color: #94a3b8;
+}
+
+.stat-value {
+  color: #f8fafc;
+}
+
+.stat-change {
+  color: #94a3b8;
+}
+
+.purple {
+  background: #30234f;
+  color: #c4b5fd;
+}
+
+.blue {
+  background: #172f4b;
+  color: #7dd3fc;
+}
+
+.orange {
+  background: #422b1b;
+  color: #fdba74;
+}
+
+.green {
+  background: #163b31;
+  color: #86efac;
+}
+
+/* Tables */
+table {
+  color: #e5e7eb;
+}
+
+th {
+  color: #94a3b8;
+  border-bottom-color: #293449;
+}
+
+td {
+  color: #cbd5e1;
+  border-bottom-color: #293449;
+}
+
+td:first-child {
+  color: #a78bfa;
+}
+
+.dashboard-section th {
+  background: #1b2638;
+}
+
+.dashboard-section td {
+  color: #cbd5e1;
+}
+
+.dashboard-section tbody tr:hover {
+  background: #202b40;
+}
+
+/* Forms */
+.product-form input,
+input,
+select,
+textarea {
+  background: #101827;
+  border: 1px solid #334155;
+  color: #f8fafc;
+  border-radius: 8px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #64748b;
+}
+
+.product-form input:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #8b5cf6;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(139,92,246,0.15);
+}
+
+select option {
+  background: #151d2d;
+  color: #f8fafc;
+}
+
+/* Buttons */
+.products-header > button,
+.product-form button {
+  background: #7654d6;
+  color: white;
+}
+
+.products-header > button:hover,
+.product-form button:hover {
+  background: #8b6be8;
+}
+
+.view-all-btn {
+  background: #30234f;
+  color: #c4b5fd;
+}
+
+/* Status badges */
+.completed,
+.in-stock {
+  background: #163b31;
+  color: #86efac;
+}
+
+.pending,
+.low-stock {
+  background: #422f19;
+  color: #fcd34d;
+}
+
+.processing {
+  background: #172f4b;
+  color: #7dd3fc;
+}
+
+.out-stock {
+  background: #451f2b;
+  color: #fda4af;
+}
+
+/* Inventory */
+.inventory-info {
+  color: #94a3b8;
+}
+
+.inventory-info strong {
+  color: #f8fafc;
+}
+
+.progress-track {
+  background: #293449;
+}
+
+/* Product action buttons */
+.dashboard-section td button:first-child {
+  background: #30234f;
+  color: #c4b5fd;
+}
+
+.dashboard-section td button:last-child {
+  background: #451f2b;
+  color: #fda4af;
+}
+
+/* Scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #475569 #111827;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  .sidebar {
+    background: #111827;
+  }
+
+  .main-content {
+    background: #0b0f19;
+  }
+}
+/* Dark Sidebar Navigation Fix */
+.sidebar button,
+.sidebar a {
+  background: #151d2d !important;
+  color: #94a3b8 !important;
+  border: 1px solid #263247 !important;
+}
+
+.sidebar button:hover,
+.sidebar a:hover {
+  background: #202b40 !important;
+  color: #ffffff !important;
+}
+
+.sidebar button.active,
+.sidebar a.active {
+  background: #30264f !important;
+  color: #a78bfa !important;
+  border-color: #7654d6 !important;
+}
+/* Fix white inline backgrounds in Orders and Analytics */
+div[style*="background: rgb(255, 255, 255)"],
+div[style*="background: white"],
+div[style*="background: #fff"],
+div[style*="background:#fff"] {
+  background: #151d2d !important;
+  color: #e5e7eb !important;
+}
+
+div[style*="background: rgb(248, 250, 252)"],
+div[style*="background: #f8fafc"] {
+  background: #111827 !important;
+  color: #e5e7eb !important;
+}

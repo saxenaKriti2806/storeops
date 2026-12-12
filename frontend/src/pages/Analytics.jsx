@@ -84,14 +84,20 @@ function Analytics() {
       maximumFractionDigits: 2,
     })}`;
 
-  if (loading) return <div className="dashboard-content">Loading analytics...</div>;
+  if (loading) {
+    return (
+      <div className="dashboard-content" style={{ color: "#e5e7eb" }}>
+        Loading analytics...
+      </div>
+    );
+  }
 
   return (
     <div className="dashboard-content">
       <h1>Analytics</h1>
       <p>Overview of your store performance.</p>
 
-      {error && <p style={{ color: "crimson" }}>{error}</p>}
+      {error && <p style={styles.error}>{error}</p>}
 
       <div style={styles.grid}>
         <Metric title="Total Orders" value={orders.length} />
@@ -103,7 +109,8 @@ function Analytics() {
       </div>
 
       <section style={styles.panel}>
-        <h2>Order Status Breakdown</h2>
+        <h2 style={styles.heading}>Order Status Breakdown</h2>
+
         {statusCounts.map((item) => (
           <div key={item.status} style={styles.statusRow}>
             <span>{item.status}</span>
@@ -113,9 +120,10 @@ function Analytics() {
       </section>
 
       <section style={styles.panel}>
-        <h2>Top Selling Products</h2>
+        <h2 style={styles.heading}>Top Selling Products</h2>
+
         {bestSelling.length === 0 ? (
-          <p>No order items available yet.</p>
+          <p style={styles.muted}>No order items available yet.</p>
         ) : (
           bestSelling.map((item) => (
             <div key={item.id} style={styles.statusRow}>
@@ -132,8 +140,8 @@ function Analytics() {
 function Metric({ title, value }) {
   return (
     <div style={styles.metric}>
-      <p style={{ color: "#666", margin: 0 }}>{title}</p>
-      <h2 style={{ marginBottom: 0 }}>{value}</h2>
+      <p style={styles.metricTitle}>{title}</p>
+      <h2 style={styles.metricValue}>{value}</h2>
     </div>
   );
 }
@@ -145,26 +153,65 @@ const styles = {
     gap: "16px",
     marginTop: "22px",
   },
+
   metric: {
-    background: "#fff",
+    background: "#151d2d",
+    color: "#e5e7eb",
     padding: "22px",
     borderRadius: "12px",
-    boxShadow: "0 2px 10px rgba(0,0,0,0.05)",
+    border: "1px solid #293449",
+    boxShadow: "0 4px 15px rgba(0,0,0,0.2)",
   },
+
+  metricTitle: {
+    color: "#94a3b8",
+    margin: 0,
+    fontSize: "14px",
+  },
+
+  metricValue: {
+    color: "#f8fafc",
+    marginTop: "12px",
+    marginBottom: 0,
+    fontSize: "25px",
+  },
+
   panel: {
-    background: "#fff",
+    background: "#151d2d",
+    color: "#e5e7eb",
     padding: "22px",
     borderRadius: "12px",
     marginTop: "22px",
-    boxShadow: "0 2px 10px rgba(0,0,0,0.05)",
+    border: "1px solid #293449",
+    boxShadow: "0 4px 15px rgba(0,0,0,0.2)",
   },
+
+  heading: {
+    color: "#f8fafc",
+    marginBottom: "14px",
+  },
+
   statusRow: {
     display: "flex",
     justifyContent: "space-between",
-    padding: "12px 0",
-    borderBottom: "1px solid #eee",
+    alignItems: "center",
+    padding: "14px 4px",
+    borderBottom: "1px solid #293449",
+    color: "#cbd5e1",
+  },
+
+  muted: {
+    color: "#94a3b8",
+  },
+
+  error: {
+    color: "#fca5a5",
+    background: "#451f2a",
+    border: "1px solid #7f2939",
+    padding: "12px",
+    borderRadius: "8px",
+    margin: "12px 0",
   },
 };
 
 export default Analytics;
-

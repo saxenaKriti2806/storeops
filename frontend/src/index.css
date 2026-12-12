@@ -1,6 +1,16 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
+:root {
+  font-family: 'Inter', sans-serif;
+  color: #e5e7eb;
+  background: #0b0f19;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -8,16 +18,26 @@
 }
 
 body {
+  min-width: 320px;
+  min-height: 100vh;
   font-family: 'Inter', sans-serif;
-  background: #f5f7fb;
-  color: #1e293b;
+  background: #0b0f19;
+  color: #e5e7eb;
 }
 
-button,
-input {
+button, input, select, textarea {
   font: inherit;
 }
 
 button {
   cursor: pointer;
+}
+
+input, select, textarea {
+  color: #e5e7eb;
+}
+
+::selection {
+  background: #7557db;
+  color: white;
 }

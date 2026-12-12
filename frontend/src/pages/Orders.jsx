@@ -14,9 +14,7 @@ function Orders() {
 
   const [customerId, setCustomerId] = useState("");
   const [storeId, setStoreId] = useState("");
-  const [items, setItems] = useState([
-    { productId: "", quantity: 1 },
-  ]);
+  const [items, setItems] = useState([{ productId: "", quantity: 1 }]);
 
   const loadData = async () => {
     setLoading(true);
@@ -72,15 +70,6 @@ function Orders() {
     e.preventDefault();
     setError("");
 
-    const payload = {
-      customerId: Number(customerId),
-      storeId: Number(storeId),
-      items: items.map((item) => ({
-        productId: Number(item.productId),
-        quantity: Number(item.quantity),
-      })),
-    };
-
     if (
       !customerId ||
       !storeId ||
@@ -89,6 +78,15 @@ function Orders() {
       setError("Please complete all order details.");
       return;
     }
+
+    const payload = {
+      customerId: Number(customerId),
+      storeId: Number(storeId),
+      items: items.map((item) => ({
+        productId: Number(item.productId),
+        quantity: Number(item.quantity),
+      })),
+    };
 
     try {
       const response = await fetch(`${API}/orders`, {
@@ -141,24 +139,21 @@ function Orders() {
     return [];
   };
 
-  const money = (amount) =>
-    `₹${Number(amount || 0).toFixed(2)}`;
+  const money = (amount) => `₹${Number(amount || 0).toFixed(2)}`;
 
   return (
     <div className="dashboard-content">
       <h1>Orders</h1>
       <p>Manage customer orders and track their status.</p>
 
-      {error && (
-        <p style={{ color: "crimson", margin: "12px 0" }}>{error}</p>
-      )}
+      {error && <p style={styles.error}>{error}</p>}
 
       <section style={styles.panel}>
         <h2>Create New Order</h2>
 
         <form onSubmit={createOrder}>
           <div style={styles.formGrid}>
-            <label>
+            <label style={styles.label}>
               Customer
               <select
                 value={customerId}
@@ -168,14 +163,12 @@ function Orders() {
               >
                 <option value="">Select customer</option>
                 {customers.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
+                  <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
               </select>
             </label>
 
-            <label>
+            <label style={styles.label}>
               Store
               <select
                 value={storeId}
@@ -185,23 +178,19 @@ function Orders() {
               >
                 <option value="">Select store</option>
                 {stores.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
+                  <option key={s.id} value={s.id}>{s.name}</option>
                 ))}
               </select>
             </label>
           </div>
 
-          <h3>Order Items</h3>
+          <h3 style={styles.subheading}>Order Items</h3>
 
           {items.map((item, index) => (
             <div key={index} style={styles.itemRow}>
               <select
                 value={item.productId}
-                onChange={(e) =>
-                  updateItem(index, "productId", e.target.value)
-                }
+                onChange={(e) => updateItem(index, "productId", e.target.value)}
                 required
                 style={styles.input}
               >
@@ -217,9 +206,7 @@ function Orders() {
                 type="number"
                 min="1"
                 value={item.quantity}
-                onChange={(e) =>
-                  updateItem(index, "quantity", e.target.value)
-                }
+                onChange={(e) => updateItem(index, "quantity", e.target.value)}
                 required
                 style={styles.input}
                 placeholder="Quantity"
@@ -241,7 +228,6 @@ function Orders() {
             <button type="button" onClick={addItem} style={styles.secondaryButton}>
               + Add Product
             </button>
-
             <button type="submit" style={styles.primaryButton}>
               Create Order
             </button>
@@ -253,42 +239,35 @@ function Orders() {
         <h2>All Orders</h2>
 
         {loading ? (
-          <p>Loading orders...</p>
+          <p style={styles.muted}>Loading orders...</p>
         ) : orders.length === 0 ? (
-          <p>No orders found.</p>
+          <p style={styles.muted}>No orders found.</p>
         ) : (
           <div style={{ overflowX: "auto" }}>
             <table style={styles.table}>
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Customer</th>
-                  <th>Date</th>
-                  <th>Items</th>
-                  <th>Total</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  {["ID", "Customer", "Date", "Items", "Total", "Status", "Actions"].map((heading) => (
+                    <th key={heading} style={styles.th}>{heading}</th>
+                  ))}
                 </tr>
               </thead>
-
               <tbody>
                 {orders.map((order) => (
                   <tr key={order.orderId}>
-                    <td>#{order.orderId}</td>
-                    <td>{order.customerName}</td>
-                    <td>
+                    <td style={styles.td}>#{order.orderId}</td>
+                    <td style={styles.td}>{order.customerName}</td>
+                    <td style={styles.td}>
                       {order.orderDate
                         ? new Date(order.orderDate).toLocaleDateString()
                         : "—"}
                     </td>
-                    <td>{order.items?.length || 0}</td>
-                    <td>{money(order.totalAmount)}</td>
-                    <td>
-                      <span style={styles.status}>
-                        {order.status}
-                      </span>
+                    <td style={styles.td}>{order.items?.length || 0}</td>
+                    <td style={styles.td}>{money(order.totalAmount)}</td>
+                    <td style={styles.td}>
+                      <span style={styles.status}>{order.status}</span>
                     </td>
-                    <td>
+                    <td style={styles.td}>
                       <button
                         onClick={() => setSelectedOrder(order)}
                         style={styles.secondaryButton}
@@ -316,15 +295,14 @@ function Orders() {
             </button>
           </div>
 
-          <p><strong>Customer:</strong> {selectedOrder.customerName}</p>
-          <p><strong>Status:</strong> {selectedOrder.status}</p>
-          <p><strong>Total:</strong> {money(selectedOrder.totalAmount)}</p>
+          <p style={styles.detailText}><strong>Customer:</strong> {selectedOrder.customerName}</p>
+          <p style={styles.detailText}><strong>Status:</strong> {selectedOrder.status}</p>
+          <p style={styles.detailText}><strong>Total:</strong> {money(selectedOrder.totalAmount)}</p>
 
-          <h3>Products</h3>
+          <h3 style={styles.subheading}>Products</h3>
           {selectedOrder.items?.map((item, index) => (
-            <p key={index}>
-              {item.productName} — Qty: {item.quantity} —
-              {money(item.subtotal)}
+            <p key={index} style={styles.detailText}>
+              {item.productName} — Qty: {item.quantity} — {money(item.subtotal)}
             </p>
           ))}
 
@@ -333,11 +311,7 @@ function Orders() {
               <button
                 key={status}
                 onClick={() => updateStatus(selectedOrder.orderId, status)}
-                style={
-                  status === "CANCELLED"
-                    ? styles.dangerButton
-                    : styles.primaryButton
-                }
+                style={status === "CANCELLED" ? styles.dangerButton : styles.primaryButton}
               >
                 {status}
               </button>
@@ -351,11 +325,17 @@ function Orders() {
 
 const styles = {
   panel: {
-    background: "#fff",
+    background: "#151d2d",
+    color: "#e5e7eb",
     padding: "22px",
     borderRadius: "12px",
     marginTop: "22px",
-    boxShadow: "0 2px 10px rgba(0,0,0,0.05)",
+    border: "1px solid #293449",
+    boxShadow: "0 4px 15px rgba(0,0,0,0.2)",
+  },
+  label: {
+    color: "#cbd5e1",
+    display: "block",
   },
   formGrid: {
     display: "grid",
@@ -372,7 +352,9 @@ const styles = {
   input: {
     width: "100%",
     padding: "11px",
-    border: "1px solid #ddd",
+    background: "#0b1220",
+    color: "#e5e7eb",
+    border: "1px solid #374151",
     borderRadius: "7px",
     marginTop: "6px",
     boxSizing: "border-box",
@@ -386,40 +368,68 @@ const styles = {
     marginTop: "16px",
   },
   primaryButton: {
-    background: "#6750a4",
+    background: "#7654d6",
     color: "#fff",
     border: "none",
     padding: "10px 16px",
     borderRadius: "7px",
-    cursor: "pointer",
   },
   secondaryButton: {
-    background: "#eee9f8",
-    color: "#493579",
-    border: "none",
+    background: "#30264f",
+    color: "#c4b5fd",
+    border: "1px solid #59458c",
     padding: "9px 13px",
     borderRadius: "7px",
-    cursor: "pointer",
   },
   dangerButton: {
-    background: "#fde8e8",
-    color: "#b42318",
-    border: "none",
+    background: "#451f2a",
+    color: "#fca5a5",
+    border: "1px solid #7f2939",
     padding: "9px 13px",
     borderRadius: "7px",
-    cursor: "pointer",
   },
   table: {
     width: "100%",
     borderCollapse: "collapse",
     textAlign: "left",
   },
+  th: {
+    color: "#a78bfa",
+    padding: "13px",
+    borderBottom: "1px solid #374151",
+    textAlign: "left",
+  },
+  td: {
+    color: "#e5e7eb",
+    padding: "13px",
+    borderBottom: "1px solid #293449",
+  },
   status: {
-    background: "#eee9f8",
-    color: "#493579",
+    background: "#30264f",
+    color: "#c4b5fd",
     padding: "5px 9px",
     borderRadius: "20px",
     fontSize: "12px",
+  },
+  subheading: {
+    color: "#e5e7eb",
+    marginTop: "18px",
+  },
+  detailText: {
+    color: "#cbd5e1",
+    marginTop: "10px",
+  },
+  muted: {
+    color: "#94a3b8",
+    marginTop: "12px",
+  },
+  error: {
+    color: "#fca5a5",
+    background: "#451f2a",
+    border: "1px solid #7f2939",
+    padding: "12px",
+    borderRadius: "8px",
+    margin: "12px 0",
   },
 };
 
