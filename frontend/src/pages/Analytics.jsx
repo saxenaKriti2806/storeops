@@ -53,8 +53,16 @@ function Analytics() {
   );
 
   const lowStock = inventory.filter(
-    (i) => i.stockQuantity <= i.reorderLevel
+    (i) =>
+      Number(i.stockQuantity) > 0 &&
+      Number(i.stockQuantity) <= Number(i.reorderLevel)
   ).length;
+
+  const outOfStock = inventory.filter(
+    (i) => Number(i.stockQuantity) <= 0
+  ).length;
+
+  const inStock = inventory.length - lowStock - outOfStock;
 
   const statusCounts = ["PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"]
     .map((status) => ({
@@ -62,10 +70,26 @@ function Analytics() {
       count: orders.filter((o) => o.status === status).length,
     }));
 
+  const orderChartData = [
+    { label: "Completed", value: statusCounts.find(x => x.status === "COMPLETED")?.count || 0, color: "#22c55e" },
+    { label: "Confirmed", value: statusCounts.find(x => x.status === "CONFIRMED")?.count || 0, color: "#3b82f6" },
+    { label: "Pending", value: statusCounts.find(x => x.status === "PENDING")?.count || 0, color: "#f59e0b" },
+    { label: "Cancelled", value: statusCounts.find(x => x.status === "CANCELLED")?.count || 0, color: "#ef4444" },
+  ];
+
+  const inventoryChartData = [
+    { label: "In Stock", value: inStock, color: "#22c55e" },
+    { label: "Low Stock", value: lowStock, color: "#f59e0b" },
+    { label: "Out of Stock", value: outOfStock, color: "#ef4444" },
+  ];
+
   const bestSelling = Object.values(
     orders.reduce((acc, order) => {
+      if (order.status === "CANCELLED") return acc;
+
       order.items?.forEach((item) => {
         const id = item.productId;
+
         if (!acc[id]) {
           acc[id] = {
             id,
@@ -73,8 +97,10 @@ function Analytics() {
             quantity: 0,
           };
         }
+
         acc[id].quantity += Number(item.quantity || 0);
       });
+
       return acc;
     }, {})
   ).sort((a, b) => b.quantity - a.quantity).slice(0, 5);
@@ -93,9 +119,11 @@ function Analytics() {
   }
 
   return (
-    <div className="dashboard-content">
-      <h1>Analytics</h1>
-      <p>Overview of your store performance.</p>
+    <div className="dashboard-content" style={styles.page}>
+      <h1 style={styles.pageTitle}>Analytics</h1>
+      <p style={styles.subtitle}>
+        Overview of your store performance.
+      </p>
 
       {error && <p style={styles.error}>{error}</p>}
 
@@ -106,6 +134,22 @@ function Analytics() {
         <Metric title="Products" value={products.length} />
         <Metric title="Total Inventory Stock" value={totalStock} />
         <Metric title="Low Stock Items" value={lowStock} />
+      </div>
+
+      <div style={styles.chartGrid}>
+        <DonutChart
+          title="Order Status Distribution"
+          data={orderChartData}
+          total={orders.length}
+          unit="Orders"
+        />
+
+        <DonutChart
+          title="Inventory Distribution"
+          data={inventoryChartData}
+          total={inventory.length}
+          unit="Items"
+        />
       </div>
 
       <section style={styles.panel}>
@@ -137,6 +181,72 @@ function Analytics() {
   );
 }
 
+function DonutChart({ title, data, total, unit }) {
+  let current = 0;
+
+  const gradient = data.map((item) => {
+    const start = current;
+    const percentage = total > 0 ? (item.value / total) * 100 : 0;
+    current += percentage;
+
+    return `${item.color} ${start}% ${current}%`;
+  }).join(", ");
+
+  return (
+    <section style={styles.chartPanel}>
+      <h2 style={styles.heading}>{title}</h2>
+
+      <div style={styles.chartContent}>
+        <div style={styles.donutWrapper}>
+          <p style={{ color: "white" }}>CHART TEST</p>
+          <div
+            style={{
+              ...styles.donut,
+              background:
+                total > 0
+                  ? `conic-gradient(${gradient})`
+                  : "#293449",
+            }}
+          >
+            <div style={styles.donutCenter}>
+              <strong>{total}</strong>
+              <span>{unit}</span>
+            </div>
+          </div>
+        </div>
+
+        <div style={styles.legend}>
+          {data.map((item) => {
+            const percentage =
+              total > 0
+                ? ((item.value / total) * 100).toFixed(1)
+                : "0.0";
+
+            return (
+              <div key={item.label} style={styles.legendRow}>
+                <div style={styles.legendLabel}>
+                  <span
+                    style={{
+                      ...styles.dot,
+                      background: item.color,
+                    }}
+                  />
+                  <span>{item.label}</span>
+                </div>
+
+                <div style={styles.legendValue}>
+                  <strong>{item.value}</strong>
+                  <span>{percentage}%</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Metric({ title, value }) {
   return (
     <div style={styles.metric}>
@@ -147,6 +257,19 @@ function Metric({ title, value }) {
 }
 
 const styles = {
+  page: {
+    color: "#e5e7eb",
+  },
+
+  pageTitle: {
+    color: "#f8fafc",
+    marginBottom: "6px",
+  },
+
+  subtitle: {
+    color: "#94a3b8",
+  },
+
   grid: {
     display: "grid",
     gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
@@ -176,6 +299,105 @@ const styles = {
     fontSize: "25px",
   },
 
+  chartGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 380px), 1fr))",
+    gap: "20px",
+    marginTop: "22px",
+  },
+
+  chartPanel: {
+    background: "#151d2d",
+    color: "#e5e7eb",
+    padding: "22px",
+    borderRadius: "12px",
+    border: "1px solid #293449",
+    boxShadow: "0 4px 15px rgba(0,0,0,0.2)",
+    minWidth: 0,
+  },
+
+  chartContent: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-around",
+    gap: "20px",
+    flexWrap: "wrap",
+    paddingTop: "12px",
+  },
+
+  donutWrapper: {
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: "10px",
+  },
+
+  donut: {
+    width: "190px",
+    height: "190px",
+    borderRadius: "50%",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+    flexShrink: 0,
+  },
+
+  donutCenter: {
+    width: "125px",
+    height: "125px",
+    borderRadius: "50%",
+    background: "#151d2d",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    color: "#f8fafc",
+    position: "absolute",
+  },
+
+  legend: {
+    flex: "1 1 160px",
+    minWidth: "150px",
+  },
+
+  legendRow: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: "12px",
+    padding: "12px 0",
+    borderBottom: "1px solid #293449",
+    fontSize: "13px",
+    color: "#cbd5e1",
+  },
+
+  legendLabel: {
+    display: "flex",
+    alignItems: "center",
+    gap: "9px",
+  },
+
+  legendValue: {
+    display: "flex",
+    alignItems: "center",
+    gap: "12px",
+  },
+
+  dot: {
+    width: "10px",
+    height: "10px",
+    borderRadius: "50%",
+    display: "inline-block",
+    flexShrink: 0,
+  },
+
+  heading: {
+    color: "#f8fafc",
+    marginBottom: "14px",
+    fontSize: "17px",
+  },
+
   panel: {
     background: "#151d2d",
     color: "#e5e7eb",
@@ -184,11 +406,6 @@ const styles = {
     marginTop: "22px",
     border: "1px solid #293449",
     boxShadow: "0 4px 15px rgba(0,0,0,0.2)",
-  },
-
-  heading: {
-    color: "#f8fafc",
-    marginBottom: "14px",
   },
 
   statusRow: {
