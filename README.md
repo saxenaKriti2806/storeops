@@ -1,11 +1,14 @@
 # StoreOps – Retail Inventory & Order Management System
 
-StoreOps is a retail inventory and order management backend application built using Java, Spring Boot, and MySQL. It provides REST APIs to manage products, stores, customers, inventory, and customer orders.
+StoreOps is a full-stack retail inventory and order management application built using Java, Spring Boot, React.js, and MySQL.
 
-The application integrates order processing with inventory management, automatically updating stock when orders are placed or cancelled. It also includes order status management, request validation, centralized exception handling, and transaction management.
+It provides a centralized platform to manage products, stores, customers, inventory, and customer orders. The application integrates order processing with inventory management, automatically updating stock when orders are placed or cancelled.
+
+The project follows a layered backend architecture and includes a React-based dashboard with sales trends, inventory summaries, order information, and analytics.
 
 ## Features
 
+- **Dashboard:** View key business metrics, sales trends, recent orders, and inventory alerts.
 - **Product Management:** Create, retrieve, update, and delete products.
 - **Store Management:** Create, retrieve, update, and deactivate stores.
 - **Customer Management:** Create, retrieve, update, and delete customer records.
@@ -17,24 +20,31 @@ The application integrates order processing with inventory management, automatic
 - **Stock Restoration:** Restores inventory when an order is cancelled.
 - **Transaction Management:** Ensures inventory changes are rolled back when an order fails.
 - **Exception Handling:** Handles validation errors, missing resources, duplicate records, and invalid order status transitions.
+- **Analytics:** Displays order status distribution, inventory distribution, and sales-related insights.
 
 ## Tech Stack
 
 | Technology | Purpose |
 |---|---|
-| Java 21 | Programming Language |
-| Spring Boot | Backend Framework |
-| Spring Data JPA | Database Operations |
-| Hibernate | Object-Relational Mapping |
-| MySQL 8 | Relational Database |
-| Maven | Build and Dependency Management |
-| Swagger UI / OpenAPI | API Documentation and Testing |
-| Postman | API Testing |
-| Git & GitHub | Version Control |
+| Java 21 | Backend programming language |
+| Spring Boot | Backend framework |
+| Spring Data JPA | Database operations |
+| Hibernate | Object-relational mapping |
+| MySQL 8 | Relational database |
+| Maven | Backend build and dependency management |
+| React.js | Frontend UI |
+| JavaScript (JSX) | Frontend logic |
+| Vite | Frontend development and build tool |
+| HTML5 and CSS3 | Structure and styling |
+| Fetch API | Frontend-backend communication |
+| SVG and CSS Charts | Dashboard visualizations |
+| Swagger UI / OpenAPI | API documentation |
+| Postman | API testing |
+| Git & GitHub | Version control |
 
 ## Project Architecture
 
-The project follows a layered architecture to separate responsibilities and maintain organized code.
+The backend follows a layered architecture to separate responsibilities and maintain organized code.
 
 | Layer | Responsibility |
 |---|---|
@@ -45,6 +55,8 @@ The project follows a layered architecture to separate responsibilities and main
 | DTO | Manages API request and response data |
 | Exception | Handles application exceptions centrally |
 | Enums | Defines order status values |
+
+The frontend is organized into reusable components and separate pages for each major application module.
 
 ## Project Modules and API Endpoints
 
@@ -136,6 +148,20 @@ The following status transitions are supported:
 
 Invalid status transitions are rejected by the application.
 
+## Frontend Modules
+
+The React frontend includes the following pages:
+
+- Dashboard
+- Products
+- Stores
+- Inventory
+- Customers
+- Orders
+- Analytics
+
+The dashboard provides sales trend filters for 7, 30, and 90 days, along with key metrics and inventory insights.
+
 ## API Documentation – Swagger UI
 
 StoreOps uses Swagger UI for interactive REST API documentation.
@@ -173,12 +199,15 @@ The database password is configured through the `DB_PASSWORD` environment variab
 
 **Note:** Never commit database passwords or other sensitive credentials to GitHub.
 
-## How to Run the Project
+## How to Run the Project Locally
 
 ### Prerequisites
 
-- Java 21
+Install the following:
+
+- Java JDK 21
 - MySQL 8
+- Node.js and npm
 - Git
 - Maven Wrapper (included in the project)
 - Postman (optional, for API testing)
@@ -186,17 +215,16 @@ The database password is configured through the `DB_PASSWORD` environment variab
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/saxenaKriti2806/storeops.git
 cd storeops
 ```
-
-Replace `YOUR_GITHUB_REPOSITORY_URL` with the actual GitHub repository URL.
 
 ### 2. Configure the Database
 
 - Make sure MySQL is running.
 - Create the `storeops_dev` database.
 - Configure the database username in `application.properties`.
+- Make sure the MySQL user has the required permissions on the database.
 
 ### 3. Set the Database Password
 
@@ -206,21 +234,80 @@ For Windows PowerShell:
 $env:DB_PASSWORD = Read-Host "Enter MySQL password"
 ```
 
-### 4. Run the Application
+For macOS / Linux:
+
+```bash
+export DB_PASSWORD="your_password"
+```
+
+Use the same password configured for your MySQL database user.
+
+### 4. Run the Backend
+
+Open a terminal in the project root directory.
+
+For Windows PowerShell:
 
 ```powershell
 .\mvnw.cmd spring-boot:run
+```
+
+For macOS / Linux:
+
+```bash
+./mvnw spring-boot:run
 ```
 
 The Spring Boot application will start at:
 
 `http://localhost:8080`
 
-### 5. Open API Documentation
+### 5. Run the Frontend
 
-After the application starts, visit:
+Open a second terminal and navigate to the frontend directory:
+
+```bash
+cd frontend
+```
+
+Install frontend dependencies:
+
+```bash
+npm install
+```
+
+Start the Vite development server:
+
+```bash
+npm run dev
+```
+
+The frontend will be available at:
+
+`http://localhost:5173`
+
+Open this URL in your browser to access StoreOps.
+
+**Important:** Keep both the backend and frontend running in separate terminals while using the local application.
+
+### 6. Open API Documentation
+
+After the backend starts, visit:
 
 `http://localhost:8080/swagger-ui/index.html`
+
+## Production Build
+
+To create an optimized frontend production build:
+
+```bash
+cd frontend
+npm run build
+```
+
+The generated build files are available in:
+
+`frontend/dist`
 
 ## Testing
 
@@ -239,14 +326,14 @@ The following scenarios were verified:
 - Valid and invalid order status transitions.
 - Order cancellation and automatic stock restoration.
 - Prevention of repeated or invalid status updates.
+- Frontend production build.
 
 ## Current Project Scope
 
-This version focuses on backend development and REST API functionality.
+This version includes the React frontend, Spring Boot REST APIs, and MySQL database integration.
 
 The following features are outside the current implementation scope:
 
-- Frontend dashboard.
 - User authentication and authorization.
 - Payment integration.
 - Delivery tracking.
