@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { API } from "../api";
 
 function Stores() {
   const [stores, setStores] = useState([]);
@@ -21,7 +22,7 @@ function Stores() {
 
   const fetchStores = async () => {
     try {
-      const response = await fetch("http://localhost:8080/api/stores");
+      const response = await fetch(`${API}/stores`);
 
       if (!response.ok) {
         throw new Error("Failed to fetch stores");
@@ -75,8 +76,8 @@ function Stores() {
     try {
       const response = await fetch(
         editingId
-          ? `http://localhost:8080/api/stores/${editingId}`
-          : "http://localhost:8080/api/stores",
+          ? `${API}/stores/${editingId}`
+          : `${API}/stores`,
         {
           method: editingId ? "PUT" : "POST",
           headers: {
@@ -112,7 +113,7 @@ function Stores() {
 
     try {
       const response = await fetch(
-        `http://localhost:8080/api/stores/${id}/deactivate`,
+        `${API}/stores/${id}/deactivate`,
         { method: "PATCH" }
       );
 

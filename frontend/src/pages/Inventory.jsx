@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { API } from "../api";
 
 function Inventory() {
   const [inventory, setInventory] = useState([]);
@@ -19,7 +20,7 @@ function Inventory() {
 
   const fetchInventory = async () => {
     try {
-      const response = await fetch("http://localhost:8080/api/inventory");
+      const response = await fetch(`${API}/inventory`);
 
       if (!response.ok) {
         throw new Error("Failed to fetch inventory");
@@ -68,8 +69,8 @@ function Inventory() {
 
     try {
       const url = editingId
-        ? `http://localhost:8080/api/inventory/${editingId}`
-        : `http://localhost:8080/api/inventory/stores/${formData.storeId}/products/${formData.productId}`;
+        ? `${API}/inventory/${editingId}`
+        : `${API}/inventory/stores/${formData.storeId}/products/${formData.productId}`;
 
       const response = await fetch(url, {
         method: editingId ? "PUT" : "POST",

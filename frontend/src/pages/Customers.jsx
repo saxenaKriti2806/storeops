@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { API } from "../api";
 
 function Customers() {
   const [customers, setCustomers] = useState([]);
@@ -19,7 +20,7 @@ function Customers() {
 
   const fetchCustomers = async () => {
     try {
-      const response = await fetch("http://localhost:8080/api/customers");
+      const response = await fetch(`${API}/customers`);
 
       if (!response.ok) {
         throw new Error("Failed to fetch customers");
@@ -71,8 +72,8 @@ function Customers() {
     try {
       const response = await fetch(
         editingId
-          ? `http://localhost:8080/api/customers/${editingId}`
-          : "http://localhost:8080/api/customers",
+          ? `${API}/customers/${editingId}`
+          : `${API}/customers`,
         {
           method: editingId ? "PUT" : "POST",
           headers: {
@@ -108,10 +109,9 @@ function Customers() {
     }
 
     try {
-      const response = await fetch(
-        `http://localhost:8080/api/customers/${id}`,
-        { method: "DELETE" }
-      );
+      const response = await fetch(`${API}/customers/${id}`, {
+        method: "DELETE",
+      });
 
       if (!response.ok) {
         throw new Error("Unable to delete customer");

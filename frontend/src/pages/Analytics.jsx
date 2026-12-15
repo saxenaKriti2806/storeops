@@ -1,7 +1,8 @@
 
 import { useEffect, useState } from "react";
+import { API } from "../api";
 
-const API = "http://localhost:8080/api";
+
 
 function Analytics() {
   const [orders, setOrders] = useState([]);

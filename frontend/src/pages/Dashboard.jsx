@@ -1,5 +1,6 @@
 
 import { useEffect, useMemo, useState } from "react";
+import { API } from "../api";
 import {
   Package,
   ShoppingCart,
@@ -10,7 +11,7 @@ import {
   Activity,
 } from "lucide-react";
 
-const API = "http://localhost:8080/api";
+
 
 function SalesLineChart({ data, money }) {
   const width = 620;

@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { API } from "../api";
 
 function Products() {
   const [products, setProducts] = useState([]);
@@ -18,10 +19,9 @@ function Products() {
 
   const [formData, setFormData] = useState(initialForm);
 
-  // Fetch all products
   const fetchProducts = async () => {
     try {
-      const response = await fetch("http://localhost:8080/api/products");
+      const response = await fetch(`${API}/products`);
 
       if (!response.ok) {
         throw new Error("Failed to fetch products");
@@ -41,7 +41,6 @@ function Products() {
     fetchProducts();
   }, []);
 
-  // Handle input changes
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -49,7 +48,6 @@ function Products() {
     });
   };
 
-  // Edit product
   const handleEdit = (product) => {
     setEditingId(product.id);
 
@@ -64,7 +62,6 @@ function Products() {
     setShowForm(true);
   };
 
-  // Delete product
   const handleDelete = async (id) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this product?"
@@ -73,12 +70,9 @@ function Products() {
     if (!confirmed) return;
 
     try {
-      const response = await fetch(
-        `http://localhost:8080/api/products/${id}`,
-        {
-          method: "DELETE",
-        }
-      );
+      const response = await fetch(`${API}/products/${id}`, {
+        method: "DELETE",
+      });
 
       if (!response.ok) {
         throw new Error("Could not delete product");
@@ -91,21 +85,19 @@ function Products() {
     }
   };
 
-  // Cancel form
   const handleCancel = () => {
     setShowForm(false);
     setEditingId(null);
     setFormData(initialForm);
   };
 
-  // Add or update product
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
       const url = editingId
-        ? `http://localhost:8080/api/products/${editingId}`
-        : "http://localhost:8080/api/products";
+        ? `${API}/products/${editingId}`
+        : `${API}/products`;
 
       const response = await fetch(url, {
         method: editingId ? "PUT" : "POST",
@@ -165,7 +157,6 @@ function Products() {
         </button>
       </div>
 
-      {/* Add / Edit Form */}
       {showForm && (
         <form onSubmit={handleSubmit} className="product-form">
           <input
@@ -219,7 +210,6 @@ function Products() {
         </form>
       )}
 
-      {/* Products Table */}
       <div className="dashboard-section">
         <table>
           <thead>
