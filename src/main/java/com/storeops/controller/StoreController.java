@@ -47,4 +47,10 @@ public class StoreController {
         storeService.deactivateStore(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/{id}/activate")
+    public ResponseEntity<Void> activateStore(@PathVariable Long id) {
+        storeService.activateStore(id);
+        return ResponseEntity.noContent().build();
+    }
 }

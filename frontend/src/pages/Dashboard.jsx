@@ -9,47 +9,92 @@ import {
   TrendingUp,
   Boxes,
   Activity,
+  RefreshCw,
+  CheckCircle2,
+  Clock3,
+  XCircle,
 } from "lucide-react";
 
 
-
 function SalesLineChart({ data, money }) {
-  const width = 620;
-  const height = 230;
-  const left = 55;
+  const width = 720;
+  const height = 260;
+  const left = 68;
   const right = 20;
-  const top = 22;
-  const bottom = 38;
+  const top = 24;
+  const bottom = 42;
 
-  const max = Math.max(...data.map((item) => item.amount), 1);
   const chartWidth = width - left - right;
   const chartHeight = height - top - bottom;
 
+  const maxValue = Math.max(...data.map((item) => item.amount), 0);
+  const scaleMax = Math.max(
+    Math.ceil(maxValue / 1000) * 1000,
+    1000
+  );
+
   const points = data.map((item, index) => ({
     x: left + (index / Math.max(data.length - 1, 1)) * chartWidth,
-    y: top + chartHeight - (item.amount / max) * chartHeight,
+    y: top + chartHeight - (item.amount / scaleMax) * chartHeight,
     ...item,
   }));
 
-  const line = points.map((p) => `${p.x},${p.y}`).join(" ");
-  const area = `${left},${top + chartHeight} ${line} ${width - right},${top + chartHeight}`;
+  const smoothPath = points.reduce((path, point, index) => {
+    if (index === 0) return `M ${point.x} ${point.y}`;
+
+    const previous = points[index - 1];
+    const middleX = (previous.x + point.x) / 2;
+
+    return `${path} Q ${middleX} ${previous.y}, ${middleX} ${(previous.y + point.y) / 2} T ${point.x} ${point.y}`;
+  }, "");
+
+  const areaPath = points.length
+    ? `${smoothPath} L ${points[points.length - 1].x} ${top + chartHeight} L ${left} ${top + chartHeight} Z`
+    : "";
+
+  const labelInterval = Math.max(1, Math.ceil(points.length / 7));
+
+  const formatAxisValue = (value) => {
+    if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
+    if (value >= 1000) return `₹${(value / 1000).toFixed(0)}k`;
+    return `₹${Math.round(value)}`;
+  };
 
   return (
-    <div style={{ width: "100%", overflowX: "auto" }}>
+    <div className="dashboard-chart-scroll">
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        style={{ width: "100%", minWidth: "350px", display: "block" }}
+        className="dashboard-sales-svg"
+        role="img"
+        aria-label="Revenue trend chart"
       >
         <defs>
-          <linearGradient id="salesAreaGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#a78bfa" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#a78bfa" stopOpacity="0.01" />
+          <linearGradient
+            id="dashboardSalesGradient"
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="1"
+          >
+            <stop offset="0%" stopColor="#19c8b5" stopOpacity="0.30" />
+            <stop offset="100%" stopColor="#19c8b5" stopOpacity="0.015" />
+          </linearGradient>
+
+          <linearGradient
+            id="dashboardLineGradient"
+            x1="0"
+            y1="0"
+            x2="1"
+            y2="0"
+          >
+            <stop offset="0%" stopColor="#19c8b5" />
+            <stop offset="100%" stopColor="#58c7ef" />
           </linearGradient>
         </defs>
 
-        {[0, 1, 2, 3].map((index) => {
-          const y = top + (chartHeight / 3) * index;
-          const value = max * (1 - index / 3);
+        {[0, 1, 2, 3, 4].map((index) => {
+          const y = top + (chartHeight / 4) * index;
+          const value = scaleMax * (1 - index / 4);
 
           return (
             <g key={index}>
@@ -58,63 +103,73 @@ function SalesLineChart({ data, money }) {
                 y1={y}
                 x2={width - right}
                 y2={y}
-                stroke="#293449"
-                strokeDasharray="4 5"
+                stroke="#365064"
+                strokeDasharray="4 6"
+                opacity="0.65"
               />
               <text
-                x={left - 10}
+                x={left - 12}
                 y={y + 4}
-                fill="#64748b"
-                fontSize="10"
+                fill="#91a6b8"
+                fontSize="11"
                 textAnchor="end"
               >
-                {value >= 1000
-                  ? `₹${(value / 1000).toFixed(1)}k`
-                  : `₹${Math.round(value)}`}
+                {formatAxisValue(value)}
               </text>
             </g>
           );
         })}
 
-        <polygon points={area} fill="url(#salesAreaGradient)" />
+        {areaPath && <path d={areaPath} fill="url(#dashboardSalesGradient)" />}
 
-        <polyline
-          points={line}
-          fill="none"
-          stroke="#a78bfa"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        {smoothPath && (
+          <path
+            d={smoothPath}
+            fill="none"
+            stroke="url(#dashboardLineGradient)"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        )}
 
         {points.map((point, index) => (
-          <g key={index}>
+          <g key={`${point.label}-${index}`} className="dashboard-chart-point">
             <circle
               cx={point.x}
               cy={point.y}
-              r="5"
-              fill="#151d2d"
-              stroke="#a78bfa"
-              strokeWidth="3"
+              r="10"
+              fill="transparent"
+            />
+            <circle
+              cx={point.x}
+              cy={point.y}
+              r="4.5"
+              fill="#102536"
+              stroke="#48e3d0"
+              strokeWidth="2.5"
             >
               <title>{`${point.label}: ${money(point.amount)}`}</title>
             </circle>
 
-            <text
-              x={point.x}
-              y={height - 10}
-              fill="#94a3b8"
-              fontSize="11"
-              textAnchor="middle"
-            >
-              {point.label}
-            </text>
+            {(index % labelInterval === 0 || index === points.length - 1) && (
+              <text
+                x={point.x}
+                y={height - 12}
+                fill="#91a6b8"
+                fontSize="11"
+                textAnchor="middle"
+              >
+                {point.label}
+              </text>
+            )}
           </g>
         ))}
       </svg>
     </div>
   );
 }
+
 
 function Dashboard() {
   const [products, setProducts] = useState([]);
@@ -124,32 +179,35 @@ function Dashboard() {
   const [error, setError] = useState("");
   const [salesPeriod, setSalesPeriod] = useState(7);
 
-  useEffect(() => {
-    const loadDashboard = async () => {
-      try {
-        const responses = await Promise.all([
-          fetch(`${API}/products`),
-          fetch(`${API}/orders`),
-          fetch(`${API}/inventory`),
-        ]);
+  const loadDashboard = async () => {
+    setLoading(true);
+    setError("");
 
-        if (!responses.every((response) => response.ok)) {
-          throw new Error("Unable to load dashboard data.");
-        }
+    try {
+      const responses = await Promise.all([
+        fetch(`${API}/products`),
+        fetch(`${API}/orders`),
+        fetch(`${API}/inventory`),
+      ]);
 
-        const [productData, orderData, inventoryData] =
-          await Promise.all(responses.map((response) => response.json()));
-
-        setProducts(productData);
-        setOrders(orderData);
-        setInventory(inventoryData);
-      } catch (err) {
-        setError(err.message || "Could not load dashboard data.");
-      } finally {
-        setLoading(false);
+      if (!responses.every((response) => response.ok)) {
+        throw new Error("Unable to load dashboard data.");
       }
-    };
 
+      const [productData, orderData, inventoryData] =
+        await Promise.all(responses.map((response) => response.json()));
+
+      setProducts(productData);
+      setOrders(orderData);
+      setInventory(inventoryData);
+    } catch (err) {
+      setError(err.message || "Could not load dashboard data.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     loadDashboard();
   }, []);
 
@@ -212,7 +270,6 @@ function Dashboard() {
     .sort((a, b) => b.quantity - a.quantity)
     .slice(0, 5);
 
-  // Dynamic sales data for selected date range
   const salesData = useMemo(() => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -245,261 +302,286 @@ function Dashboard() {
         amount,
       };
     });
-  }, [completedOrders, salesPeriod]);
+  }, [orders, salesPeriod]);
 
-  const weeklyRevenue = salesData.reduce(
+  const periodRevenue = salesData.reduce(
     (sum, item) => sum + item.amount,
     0
   );
 
-  const averageDailySales = weeklyRevenue / salesPeriod;
+  const averageDailySales = periodRevenue / salesPeriod;
 
-  const stats = [
+  const stockCategories = [
     {
-      title: "Total Revenue",
-      value: loading ? "..." : money(revenue),
-      subtitle: "From completed orders",
-      icon: IndianRupee,
-      color: "#a78bfa",
-      background: "#30264f",
+      label: "Healthy Stock",
+      count: inventory.length - lowStockItems.length,
+      color: "#35d6a4",
     },
     {
-      title: "Total Orders",
-      value: loading ? "..." : orders.length.toLocaleString("en-IN"),
-      subtitle: `${completedOrders.length} completed`,
-      icon: ShoppingCart,
-      color: "#60a5fa",
-      background: "#172e4a",
+      label: "Low Stock",
+      count: lowStockItems.length - outOfStockItems.length,
+      color: "#e9bd69",
     },
     {
-      title: "Total Products",
-      value: loading ? "..." : products.length.toLocaleString("en-IN"),
-      subtitle: `${totalStock.toLocaleString("en-IN")} units in inventory`,
-      icon: Package,
-      color: "#34d399",
-      background: "#153b34",
-    },
-    {
-      title: "Low Stock Alerts",
-      value: loading ? "..." : lowStockItems.length,
-      subtitle: `${outOfStockItems.length} out of stock`,
-      icon: AlertTriangle,
-      color: "#fbbf24",
-      background: "#44351c",
+      label: "Out of Stock",
+      count: outOfStockItems.length,
+      color: "#e77986",
     },
   ];
 
-  const getStatusStyle = (status) => {
-    const colors = {
-      PENDING: { color: "#fbbf24", background: "#44351c" },
-      CONFIRMED: { color: "#60a5fa", background: "#172e4a" },
-      COMPLETED: { color: "#34d399", background: "#153b34" },
-      CANCELLED: { color: "#fca5a5", background: "#451f2a" },
-    };
+  const stockTotal = Math.max(inventory.length, 1);
 
-    return colors[status] || {
-      color: "#cbd5e1",
-      background: "#263247",
+  const getStatusStyle = (status) => {
+    const styles = {
+      PENDING: "pending",
+      CONFIRMED: "confirmed",
+      COMPLETED: "completed",
+      CANCELLED: "cancelled",
     };
+    return styles[status] || "default";
+  };
+
+  const statusIcon = (status) => {
+    const icons = {
+      PENDING: <Clock3 size={13} />,
+      CONFIRMED: <CheckCircle2 size={13} />,
+      COMPLETED: <CheckCircle2 size={13} />,
+      CANCELLED: <XCircle size={13} />,
+    };
+    return icons[status] || null;
   };
 
   if (loading) {
     return (
-      <div className="dashboard-content" style={styles.loading}>
-        Loading your dashboard...
+      <div className="dashboard-content dashboard-page">
+        <div className="dashboard-loading">
+          <RefreshCw size={25} className="dashboard-spin" />
+          <p>Loading your store dashboard...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="dashboard-content" style={styles.page}>
-      <div style={styles.pageHeader}>
+    <div className="dashboard-content dashboard-page">
+      <div className="dashboard-page-header">
         <div>
-          <h1 style={styles.title}>Dashboard</h1>
-          <p style={styles.subtitle}>
-            Welcome back! Here's what's happening with your store.
-          </p>
+          <span className="dashboard-eyebrow">STORE PERFORMANCE</span>
+          <h1>Dashboard</h1>
+          <p>Here's what's happening with your store today.</p>
         </div>
 
-        <div style={styles.liveBadge}>
-          <span style={styles.liveDot} />
-          Live Data
+        <div className="dashboard-header-actions">
+          <span className="dashboard-live-badge">
+            <span className="dashboard-live-dot" />
+            Live Data
+          </span>
+          <button
+            className="dashboard-refresh"
+            onClick={loadDashboard}
+            type="button"
+          >
+            <RefreshCw size={15} />
+            Refresh
+          </button>
         </div>
       </div>
 
-      {error && <p style={styles.error}>{error}</p>}
+      {error && (
+        <div className="dashboard-error">
+          <AlertTriangle size={17} />
+          {error}
+        </div>
+      )}
 
-      {/* KPI CARDS */}
-      <div style={styles.statsGrid}>
-        {stats.map((stat) => {
-          const Icon = stat.icon;
-
-          return (
-            <div key={stat.title} style={styles.statCard}>
-              <div style={styles.statTop}>
-                <div style={{ ...styles.iconBox, background: stat.background }}>
-                  <Icon size={21} color={stat.color} />
-                </div>
-                <Activity size={17} color="#64748b" />
-              </div>
-
-              <p style={styles.statTitle}>{stat.title}</p>
-              <h2 style={styles.statValue}>{stat.value}</h2>
-              <p style={styles.statSubtitle}>{stat.subtitle}</p>
-            </div>
-          );
-        })}
+      <div className="dashboard-section-heading">
+        <span>PERFORMANCE OVERVIEW</span>
+        <div />
       </div>
 
-      {/* SALES CHART + INVENTORY SUMMARY */}
-      <div style={styles.mainGrid}>
-        <section style={styles.panel}>
-          <div style={styles.sectionHeader}>
+      <div
+        className="dashboard-stats-grid"
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+          gap: "18px",
+        }}
+      >
+        <MetricCard
+          title="Total Revenue"
+          value={money(revenue)}
+          subtitle="From completed orders"
+          icon={<IndianRupee size={20} />}
+          accent="teal"
+        />
+        <MetricCard
+          title="Total Orders"
+          value={orders.length.toLocaleString("en-IN")}
+          subtitle={`${completedOrders.length} completed`}
+          icon={<ShoppingCart size={20} />}
+          accent="cyan"
+        />
+        <MetricCard
+          title="Total Products"
+          value={products.length.toLocaleString("en-IN")}
+          subtitle={`${totalStock.toLocaleString("en-IN")} units in inventory`}
+          icon={<Package size={20} />}
+          accent="blue"
+        />
+        <MetricCard
+          title="Low Stock Alerts"
+          value={lowStockItems.length}
+          subtitle={`${outOfStockItems.length} out of stock`}
+          icon={<AlertTriangle size={20} />}
+          accent="amber"
+        />
+      </div>
+
+      <div
+        className="dashboard-main-grid"
+        style={{
+          display: "grid",
+          gridTemplateColumns: "minmax(0, 2fr) minmax(260px, 1fr)",
+          gap: "20px",
+          alignItems: "stretch",
+        }}
+      >
+        <section className="dashboard-panel dashboard-sales-panel">
+          <div className="dashboard-panel-heading">
             <div>
-              <h2 style={styles.sectionTitle}>Sales Trend</h2>
-              <p style={styles.sectionSubtitle}>
-                Completed-order revenue over the selected period
-              </p>
+              <h2>Sales Trend</h2>
+              <p>Completed-order revenue over time</p>
             </div>
-
-            <div style={styles.chartIcon}>
-              <TrendingUp size={20} color="#a78bfa" />
+            <div className="dashboard-panel-icon">
+              <TrendingUp size={19} />
             </div>
           </div>
 
-          {/* DATE RANGE FILTER */}
-          <div style={styles.filterRow}>
+          <div className="dashboard-period-filters">
             {[7, 30, 90].map((days) => (
               <button
                 key={days}
+                type="button"
+                className={salesPeriod === days ? "active" : ""}
                 onClick={() => setSalesPeriod(days)}
-                style={{
-                  ...styles.filterButton,
-                  ...(salesPeriod === days ? styles.activeFilter : {}),
-                }}
               >
                 {days} Days
               </button>
             ))}
           </div>
 
-          <div style={styles.chartTotal}>{money(weeklyRevenue)}</div>
-          <p style={styles.chartDescription}>
+          <div className="dashboard-chart-total">{money(periodRevenue)}</div>
+          <p className="dashboard-chart-caption">
             Revenue generated in the last {salesPeriod} days
           </p>
 
           <SalesLineChart data={salesData} money={money} />
 
-          <div style={styles.salesFooter}>
+          <div className="dashboard-sales-footer">
             <div>
-              <span style={styles.footerLabel}>Average daily sales</span>
-              <strong style={styles.footerValue}>
-                {money(averageDailySales)}
-              </strong>
+              <span>Average daily sales</span>
+              <strong>{money(averageDailySales)}</strong>
             </div>
-
-            <div style={{ textAlign: "right" }}>
-              <span style={styles.footerLabel}>Period</span>
-              <strong style={styles.footerValue}>
-                Last {salesPeriod} days
-              </strong>
+            <div className="dashboard-sales-footer-right">
+              <span>Selected period</span>
+              <strong>Last {salesPeriod} days</strong>
             </div>
           </div>
         </section>
 
-        <section style={styles.panel}>
-          <div style={styles.sectionHeader}>
+        <section className="dashboard-panel">
+          <div className="dashboard-panel-heading">
             <div>
-              <h2 style={styles.sectionTitle}>Inventory Summary</h2>
-              <p style={styles.sectionSubtitle}>Current stock position</p>
+              <h2>Inventory Summary</h2>
+              <p>Current stock position</p>
             </div>
-            <Boxes size={21} color="#a78bfa" />
+            <div className="dashboard-panel-icon">
+              <Boxes size={19} />
+            </div>
           </div>
 
-          <div style={styles.stockTotal}>
+          <div className="dashboard-stock-total">
             {totalStock.toLocaleString("en-IN")}
-            <span> Total units</span>
+            <span>Total units</span>
           </div>
 
-          {[
-            {
-              label: "Healthy Stock",
-              count: inventory.length - lowStockItems.length,
-              color: "#34d399",
-            },
-            {
-              label: "Low Stock",
-              count: lowStockItems.length - outOfStockItems.length,
-              color: "#fbbf24",
-            },
-            {
-              label: "Out of Stock",
-              count: outOfStockItems.length,
-              color: "#f87171",
-            },
-          ].map((item) => (
-            <div key={item.label} style={styles.stockRow}>
-              <div style={styles.stockLabel}>
-                <span style={{ ...styles.stockDot, background: item.color }} />
-                <span>{item.label}</span>
+          <div className="dashboard-stock-bar">
+            {stockCategories.map((item) => (
+              <div
+                key={item.label}
+                style={{
+                  width: `${(item.count / stockTotal) * 100}%`,
+                  background: item.color,
+                }}
+              />
+            ))}
+          </div>
+
+          <div className="dashboard-stock-list">
+            {stockCategories.map((item) => (
+              <div className="dashboard-stock-row" key={item.label}>
+                <div>
+                  <span
+                    className="dashboard-stock-dot"
+                    style={{ background: item.color }}
+                  />
+                  {item.label}
+                </div>
+                <strong>{item.count}</strong>
               </div>
-              <strong>{item.count}</strong>
-            </div>
-          ))}
+            ))}
+          </div>
         </section>
       </div>
 
-      {/* RECENT ORDERS */}
-      <section style={styles.panel}>
-        <div style={styles.sectionHeader}>
+      <section
+        className="dashboard-panel dashboard-orders-panel"
+        style={{ width: "100%", minWidth: 0 }}
+      >
+        <div className="dashboard-panel-heading">
           <div>
-            <h2 style={styles.sectionTitle}>Recent Orders</h2>
-            <p style={styles.sectionSubtitle}>
-              Latest customer transactions
-            </p>
+            <h2>Recent Orders</h2>
+            <p>Your latest customer transactions</p>
           </div>
-          <ShoppingCart size={21} color="#a78bfa" />
+          <div className="dashboard-panel-icon">
+            <ShoppingCart size={19} />
+          </div>
         </div>
 
-        <div style={{ overflowX: "auto" }}>
-          <table style={styles.table}>
+        <div className="dashboard-table-wrap">
+          <table className="dashboard-modern-table">
             <thead>
               <tr>
                 {["Order ID", "Customer", "Date", "Amount", "Status"].map(
                   (heading) => (
-                    <th key={heading} style={styles.th}>
-                      {heading}
-                    </th>
+                    <th key={heading}>{heading}</th>
                   )
                 )}
               </tr>
             </thead>
-
             <tbody>
               {recentOrders.length === 0 ? (
                 <tr>
-                  <td colSpan="5" style={styles.empty}>
+                  <td colSpan="5" className="dashboard-empty">
                     No orders yet. Create your first order to see activity here.
                   </td>
                 </tr>
               ) : (
                 recentOrders.map((order) => (
                   <tr key={order.orderId}>
-                    <td style={styles.td}>#{order.orderId}</td>
-                    <td style={styles.td}>{order.customerName}</td>
-                    <td style={styles.td}>
+                    <td className="dashboard-order-id">#{order.orderId}</td>
+                    <td>{order.customerName}</td>
+                    <td>
                       {order.orderDate
                         ? new Date(order.orderDate).toLocaleDateString("en-IN")
                         : "—"}
                     </td>
-                    <td style={styles.td}>{money(order.totalAmount)}</td>
-                    <td style={styles.td}>
-                      <span
-                        style={{
-                          ...styles.status,
-                          ...getStatusStyle(order.status),
-                        }}
-                      >
+                    <td className="dashboard-order-amount">
+                      {money(order.totalAmount)}
+                    </td>
+                    <td>
+                      <span className={`dashboard-status ${getStatusStyle(order.status)}`}>
+                        {statusIcon(order.status)}
                         {order.status}
                       </span>
                     </td>
@@ -511,367 +593,100 @@ function Dashboard() {
         </div>
       </section>
 
-      {/* TOP PRODUCTS + LOW STOCK ALERTS */}
-      <div style={styles.mainGrid}>
-        <section style={styles.panel}>
-          <div style={styles.sectionHeader}>
+      <div
+        className="dashboard-main-grid dashboard-bottom-grid"
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+          gap: "20px",
+          alignItems: "stretch",
+        }}
+      >
+        <section className="dashboard-panel">
+          <div className="dashboard-panel-heading">
             <div>
-              <h2 style={styles.sectionTitle}>Top Selling Products</h2>
-              <p style={styles.sectionSubtitle}>
-                Based on non-cancelled order quantities
-              </p>
+              <h2>Top Selling Products</h2>
+              <p>Based on non-cancelled order quantities</p>
             </div>
-            <TrendingUp size={21} color="#34d399" />
+            <div className="dashboard-panel-icon">
+              <TrendingUp size={19} />
+            </div>
           </div>
 
           {topProducts.length === 0 ? (
-            <p style={styles.empty}>No sales data available yet.</p>
+            <p className="dashboard-empty">No sales data available yet.</p>
           ) : (
-            topProducts.map((item, index) => (
-              <div key={item.id} style={styles.productRow}>
-                <div style={styles.productRank}>{index + 1}</div>
-                <span style={styles.productName}>{item.name}</span>
-                <strong style={styles.productQuantity}>
-                  {item.quantity} units
-                </strong>
-              </div>
-            ))
+            <div className="dashboard-top-products">
+              {topProducts.map((item, index) => (
+                <div className="dashboard-product-row" key={item.id}>
+                  <span className={`dashboard-product-rank rank-${index + 1}`}>
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="dashboard-product-name">{item.name}</span>
+                  <strong>{item.quantity} units</strong>
+                </div>
+              ))}
+            </div>
           )}
         </section>
 
-        <section style={styles.panel}>
-          <div style={styles.sectionHeader}>
+        <section className="dashboard-panel">
+          <div className="dashboard-panel-heading">
             <div>
-              <h2 style={styles.sectionTitle}>Low Stock Alerts</h2>
-              <p style={styles.sectionSubtitle}>
-                Items that need attention
-              </p>
+              <h2>Low Stock Alerts</h2>
+              <p>Inventory items that need attention</p>
             </div>
-            <AlertTriangle size={21} color="#fbbf24" />
+            <div className="dashboard-panel-icon dashboard-warning-icon">
+              <AlertTriangle size={19} />
+            </div>
           </div>
 
           {lowStockItems.length === 0 ? (
-            <p style={styles.empty}>
+            <p className="dashboard-empty">
               No low-stock items. Everything looks good!
             </p>
           ) : (
-            lowStockItems.slice(0, 5).map((item, index) => (
-              <div key={item.id ?? index} style={styles.alertRow}>
-                <div>
-                  <p style={styles.productName}>
-                    {item.productName ||
-                      item.product?.name ||
-                      `Product #${item.productId}`}
-                  </p>
-                  <p style={styles.alertSub}>
-                    Reorder level: {item.reorderLevel}
-                  </p>
+            <div className="dashboard-alert-list">
+              {lowStockItems.slice(0, 5).map((item, index) => (
+                <div className="dashboard-alert-row" key={item.id ?? index}>
+                  <div>
+                    <strong>
+                      {item.productName ||
+                        item.product?.name ||
+                        `Product #${item.productId}`}
+                    </strong>
+                    <span>Reorder level: {item.reorderLevel}</span>
+                  </div>
+                  <strong className="dashboard-alert-quantity">
+                    {item.stockQuantity} left
+                  </strong>
                 </div>
-
-                <strong style={styles.alertQuantity}>
-                  {item.stockQuantity} left
-                </strong>
-              </div>
-            ))
+              ))}
+            </div>
           )}
         </section>
       </div>
 
-      <p style={styles.footerNote}>
+      <div className="dashboard-footer-note">
+        <Activity size={13} />
         Dashboard figures are calculated from your connected StoreOps database.
-      </p>
+      </div>
     </div>
   );
 }
 
-const styles = {
-  page: {
-    color: "#e5e7eb",
-    paddingBottom: "30px",
-  },
-  loading: {
-    color: "#e5e7eb",
-    padding: "30px",
-  },
-  pageHeader: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: "14px",
-    marginBottom: "25px",
-  },
-  title: {
-    color: "#f8fafc",
-    fontSize: "27px",
-    marginBottom: "7px",
-  },
-  subtitle: {
-    color: "#94a3b8",
-    fontSize: "14px",
-  },
-  liveBadge: {
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    background: "#153b34",
-    color: "#34d399",
-    padding: "8px 13px",
-    borderRadius: "20px",
-    fontSize: "12px",
-    fontWeight: 600,
-  },
-  liveDot: {
-    width: "7px",
-    height: "7px",
-    borderRadius: "50%",
-    background: "#34d399",
-  },
-  error: {
-    background: "#451f2a",
-    color: "#fca5a5",
-    padding: "12px",
-    borderRadius: "8px",
-    marginBottom: "15px",
-  },
-  statsGrid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-    gap: "16px",
-    marginBottom: "20px",
-  },
-  statCard: {
-    background: "#151d2d",
-    border: "1px solid #293449",
-    borderRadius: "13px",
-    padding: "20px",
-    minWidth: 0,
-  },
-  statTop: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: "18px",
-  },
-  iconBox: {
-    width: "42px",
-    height: "42px",
-    borderRadius: "10px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  statTitle: {
-    color: "#94a3b8",
-    fontSize: "13px",
-    marginBottom: "9px",
-  },
-  statValue: {
-    color: "#f8fafc",
-    fontSize: "25px",
-    fontWeight: 700,
-    overflowWrap: "anywhere",
-  },
-  statSubtitle: {
-    color: "#64748b",
-    fontSize: "12px",
-    marginTop: "8px",
-  },
-  mainGrid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
-    gap: "18px",
-    marginBottom: "20px",
-  },
-  panel: {
-    background: "#151d2d",
-    border: "1px solid #293449",
-    borderRadius: "13px",
-    padding: "21px",
-    minWidth: 0,
-  },
-  sectionHeader: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: "12px",
-    marginBottom: "20px",
-  },
-  sectionTitle: {
-    color: "#f8fafc",
-    fontSize: "16px",
-    marginBottom: "6px",
-  },
-  sectionSubtitle: {
-    color: "#94a3b8",
-    fontSize: "12px",
-  },
-  chartIcon: {
-    background: "#30264f",
-    borderRadius: "9px",
-    padding: "9px",
-  },
-  filterRow: {
-    display: "flex",
-    gap: "8px",
-    marginBottom: "20px",
-  },
-  filterButton: {
-    border: "1px solid #293449",
-    background: "#202b40",
-    color: "#94a3b8",
-    borderRadius: "7px",
-    padding: "7px 13px",
-    fontSize: "11px",
-    fontWeight: 600,
-    cursor: "pointer",
-    transition: "all 0.2s ease",
-  },
-  activeFilter: {
-    background: "#30264f",
-    border: "1px solid #8b5cf6",
-    color: "#c4b5fd",
-  },
-  chartTotal: {
-    color: "#f8fafc",
-    fontSize: "27px",
-    fontWeight: 700,
-  },
-  chartDescription: {
-    color: "#64748b",
-    fontSize: "11px",
-    marginTop: "5px",
-    marginBottom: "10px",
-  },
-  salesFooter: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    borderTop: "1px solid #293449",
-    paddingTop: "14px",
-    marginTop: "8px",
-    gap: "10px",
-  },
-  footerLabel: {
-    display: "block",
-    color: "#64748b",
-    fontSize: "11px",
-    marginBottom: "5px",
-  },
-  footerValue: {
-    display: "block",
-    color: "#e5e7eb",
-    fontSize: "13px",
-  },
-  stockTotal: {
-    color: "#f8fafc",
-    fontSize: "27px",
-    fontWeight: 700,
-    marginBottom: "22px",
-  },
-  stockRow: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: "13px 0",
-    borderTop: "1px solid #293449",
-    color: "#cbd5e1",
-    fontSize: "13px",
-  },
-  stockLabel: {
-    display: "flex",
-    alignItems: "center",
-    gap: "10px",
-  },
-  stockDot: {
-    width: "9px",
-    height: "9px",
-    borderRadius: "50%",
-  },
-  table: {
-    width: "100%",
-    borderCollapse: "collapse",
-    textAlign: "left",
-    minWidth: "550px",
-  },
-  th: {
-    color: "#94a3b8",
-    fontSize: "12px",
-    fontWeight: 600,
-    padding: "13px 12px",
-    borderBottom: "1px solid #293449",
-  },
-  td: {
-    color: "#e5e7eb",
-    fontSize: "13px",
-    padding: "15px 12px",
-    borderBottom: "1px solid #293449",
-  },
-  status: {
-    padding: "5px 9px",
-    borderRadius: "20px",
-    fontSize: "10px",
-    fontWeight: 700,
-    whiteSpace: "nowrap",
-  },
-  empty: {
-    color: "#94a3b8",
-    padding: "20px 5px",
-    fontSize: "13px",
-  },
-  productRow: {
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-    padding: "13px 0",
-    borderBottom: "1px solid #293449",
-  },
-  productRank: {
-    width: "28px",
-    height: "28px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    background: "#30264f",
-    color: "#c4b5fd",
-    borderRadius: "8px",
-    fontSize: "12px",
-    fontWeight: 700,
-  },
-  productName: {
-    color: "#e5e7eb",
-    fontSize: "13px",
-    flex: 1,
-  },
-  productQuantity: {
-    color: "#34d399",
-    fontSize: "12px",
-    whiteSpace: "nowrap",
-  },
-  alertRow: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: "12px",
-    padding: "12px 0",
-    borderBottom: "1px solid #293449",
-  },
-  alertSub: {
-    color: "#64748b",
-    fontSize: "11px",
-    marginTop: "5px",
-  },
-  alertQuantity: {
-    color: "#fbbf24",
-    fontSize: "12px",
-    whiteSpace: "nowrap",
-  },
-  footerNote: {
-    color: "#64748b",
-    fontSize: "11px",
-    textAlign: "right",
-    marginTop: "15px",
-  },
-};
+function MetricCard({ title, value, subtitle, icon, accent }) {
+  return (
+    <div className={`dashboard-metric dashboard-metric-${accent}`}>
+      <div className="dashboard-metric-top">
+        <div className="dashboard-metric-icon">{icon}</div>
+        <span className="dashboard-metric-dot" />
+      </div>
+      <p>{title}</p>
+      <h2>{value}</h2>
+      <span className="dashboard-metric-subtitle">{subtitle}</span>
+    </div>
+  );
+}
 
 export default Dashboard;

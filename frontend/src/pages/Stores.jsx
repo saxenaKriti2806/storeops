@@ -1,5 +1,19 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  Store,
+  Plus,
+  Search,
+  Pencil,
+  X,
+  RefreshCw,
+  MapPin,
+  Building2,
+  CheckCircle2,
+  Ban,
+  AlertTriangle,
+  Power,
+} from "lucide-react";
 import { API } from "../api";
 
 function Stores() {
@@ -8,6 +22,9 @@ function Stores() {
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterStatus, setFilterStatus] = useState("All");
+  const [saving, setSaving] = useState(false);
 
   const initialForm = {
     storeCode: "",
@@ -20,8 +37,11 @@ function Stores() {
 
   const [formData, setFormData] = useState(initialForm);
 
+  // Fetch all stores
   const fetchStores = async () => {
     try {
+      setLoading(true);
+
       const response = await fetch(`${API}/stores`);
 
       if (!response.ok) {
@@ -32,7 +52,7 @@ function Stores() {
       setStores(data);
       setError("");
     } catch (err) {
-      setError("Unable to load stores.");
+      setError("Unable to load stores. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -42,6 +62,36 @@ function Stores() {
     fetchStores();
   }, []);
 
+  // Store statistics
+  const stats = useMemo(() => ({
+    total: stores.length,
+    active: stores.filter((store) => store.active).length,
+    inactive: stores.filter((store) => !store.active).length,
+    cities: new Set(
+      stores.map((store) => store.city).filter(Boolean)
+    ).size,
+  }), [stores]);
+
+  // Search and filter
+  const filteredStores = stores.filter((store) => {
+    const search = searchTerm.toLowerCase();
+
+    const matchesSearch =
+      String(store.name || "").toLowerCase().includes(search) ||
+      String(store.storeCode || "").toLowerCase().includes(search) ||
+      String(store.city || "").toLowerCase().includes(search) ||
+      String(store.state || "").toLowerCase().includes(search) ||
+      String(store.pincode || "").includes(search);
+
+    const matchesStatus =
+      filterStatus === "All" ||
+      (filterStatus === "Active" && store.active) ||
+      (filterStatus === "Inactive" && !store.active);
+
+    return matchesSearch && matchesStatus;
+  });
+
+  // Form input handling
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -49,29 +99,33 @@ function Stores() {
     });
   };
 
+  // Edit store
   const handleEdit = (store) => {
     setEditingId(store.id);
 
     setFormData({
-      storeCode: store.storeCode,
-      name: store.name,
-      address: store.address,
-      city: store.city,
-      state: store.state,
-      pincode: store.pincode,
+      storeCode: store.storeCode || "",
+      name: store.name || "",
+      address: store.address || "",
+      city: store.city || "",
+      state: store.state || "",
+      pincode: store.pincode || "",
     });
 
     setShowForm(true);
   };
 
+  // Close and reset form
   const handleCancel = () => {
     setShowForm(false);
     setEditingId(null);
     setFormData(initialForm);
   };
 
+  // Add or update store
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSaving(true);
 
     try {
       const response = await fetch(
@@ -93,6 +147,7 @@ function Stores() {
       }
 
       const wasEditing = Boolean(editingId);
+
       handleCancel();
       await fetchStores();
 
@@ -103,9 +158,12 @@ function Stores() {
       );
     } catch (err) {
       alert(err.message);
+    } finally {
+      setSaving(false);
     }
   };
 
+  // Deactivate store
   const handleDeactivate = async (id) => {
     if (!window.confirm("Are you sure you want to deactivate this store?")) {
       return;
@@ -128,143 +186,387 @@ function Stores() {
     }
   };
 
-  if (loading) {
-    return <div className="dashboard-content">Loading stores...</div>;
-  }
+  // Activate store
+  const handleActivate = async (id) => {
+    if (!window.confirm("Are you sure you want to activate this store?")) {
+      return;
+    }
 
-  if (error) {
-    return <div className="dashboard-content">{error}</div>;
-  }
+    try {
+      const response = await fetch(
+        `${API}/stores/${id}/activate`,
+        { method: "PATCH" }
+      );
+
+      if (!response.ok) {
+        throw new Error("Unable to activate store");
+      }
+
+      await fetchStores();
+      alert("Store activated successfully!");
+    } catch (err) {
+      alert(err.message);
+    }
+  };
 
   return (
-    <div className="dashboard-content">
-      <div className="products-header">
+    <div className="dashboard-content stores-page">
+      {/* Header */}
+      <div className="stores-header">
         <div>
+          <div className="stores-eyebrow">
+            <Store size={15} />
+            STORE MANAGEMENT
+          </div>
+
           <h1>Stores</h1>
-          <p>Manage your store locations and details.</p>
+          <p>
+            Manage locations, monitor store activity and organize your network.
+          </p>
         </div>
 
-        <button
-          onClick={showForm ? handleCancel : () => setShowForm(true)}
-        >
-          {showForm ? "Cancel" : "+ Add Store"}
-        </button>
+        <div className="stores-header-actions">
+          <button
+            className="stores-refresh-btn"
+            onClick={fetchStores}
+            disabled={loading}
+            title="Refresh stores"
+          >
+            <RefreshCw
+              size={16}
+              className={loading ? "stores-spinning" : ""}
+            />
+          </button>
+
+          <button
+            className="stores-add-btn"
+            onClick={showForm ? handleCancel : () => setShowForm(true)}
+          >
+            {showForm ? <X size={17} /> : <Plus size={17} />}
+            {showForm ? "Close Form" : "Add Store"}
+          </button>
+        </div>
       </div>
 
+      {/* Statistics */}
+      <div className="stores-stats-grid">
+        <div className="stores-stat-card">
+          <div className="stores-stat-top">
+            <span>Total Stores</span>
+            <div className="stores-stat-icon teal">
+              <Store size={19} />
+            </div>
+          </div>
+          <h2>{stats.total}</h2>
+          <p>Registered store locations</p>
+        </div>
+
+        <div className="stores-stat-card">
+          <div className="stores-stat-top">
+            <span>Active Stores</span>
+            <div className="stores-stat-icon green">
+              <CheckCircle2 size={19} />
+            </div>
+          </div>
+          <h2>{stats.active}</h2>
+          <p>Currently operational stores</p>
+        </div>
+
+        <div className="stores-stat-card">
+          <div className="stores-stat-top">
+            <span>Inactive Stores</span>
+            <div className="stores-stat-icon red">
+              <Ban size={19} />
+            </div>
+          </div>
+          <h2>{stats.inactive}</h2>
+          <p>Deactivated locations</p>
+        </div>
+
+        <div className="stores-stat-card">
+          <div className="stores-stat-top">
+            <span>Cities Covered</span>
+            <div className="stores-stat-icon blue">
+              <MapPin size={19} />
+            </div>
+          </div>
+          <h2>{stats.cities}</h2>
+          <p>Unique operating cities</p>
+        </div>
+      </div>
+
+      {/* Add / Edit Form */}
       {showForm && (
-        <form onSubmit={handleSubmit} className="product-form">
-          <input
-            name="storeCode"
-            placeholder="Store Code"
-            value={formData.storeCode}
-            onChange={handleChange}
-            required
-          />
+        <div className="stores-form-card">
+          <div className="stores-form-heading">
+            <div>
+              <h2>
+                {editingId ? "Edit Store Details" : "Register New Store"}
+              </h2>
+              <p>
+                {editingId
+                  ? "Update the information for this store location."
+                  : "Enter the details to add a new location to your network."}
+              </p>
+            </div>
 
-          <input
-            name="name"
-            placeholder="Store Name"
-            value={formData.name}
-            onChange={handleChange}
-            required
-          />
+            <button className="stores-close-btn" onClick={handleCancel}>
+              <X size={19} />
+            </button>
+          </div>
 
-          <input
-            name="address"
-            placeholder="Address"
-            value={formData.address}
-            onChange={handleChange}
-            required
-          />
+          <form onSubmit={handleSubmit} className="stores-form">
+            <div className="stores-field">
+              <label>Store Code</label>
+              <input
+                name="storeCode"
+                placeholder="e.g. STR-001"
+                value={formData.storeCode}
+                onChange={handleChange}
+                required
+              />
+            </div>
 
-          <input
-            name="city"
-            placeholder="City"
-            value={formData.city}
-            onChange={handleChange}
-            required
-          />
+            <div className="stores-field">
+              <label>Store Name</label>
+              <input
+                name="name"
+                placeholder="Enter store name"
+                value={formData.name}
+                onChange={handleChange}
+                required
+              />
+            </div>
 
-          <input
-            name="state"
-            placeholder="State"
-            value={formData.state}
-            onChange={handleChange}
-            required
-          />
+            <div className="stores-field stores-full-width">
+              <label>Full Address</label>
+              <input
+                name="address"
+                placeholder="Enter complete store address"
+                value={formData.address}
+                onChange={handleChange}
+                required
+              />
+            </div>
 
-          <input
-            name="pincode"
-            placeholder="Pincode"
-            value={formData.pincode}
-            onChange={handleChange}
-            required
-          />
+            <div className="stores-field">
+              <label>City</label>
+              <input
+                name="city"
+                placeholder="Enter city"
+                value={formData.city}
+                onChange={handleChange}
+                required
+              />
+            </div>
 
-          <button type="submit">
-            {editingId ? "Update Store" : "Save Store"}
-          </button>
-        </form>
+            <div className="stores-field">
+              <label>State</label>
+              <input
+                name="state"
+                placeholder="Enter state"
+                value={formData.state}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className="stores-field">
+              <label>Pincode</label>
+              <input
+                name="pincode"
+                placeholder="Enter pincode"
+                value={formData.pincode}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className="stores-form-actions">
+              <button
+                type="button"
+                className="stores-cancel-btn"
+                onClick={handleCancel}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                className="stores-save-btn"
+                disabled={saving}
+              >
+                {saving
+                  ? "Saving..."
+                  : editingId
+                    ? "Update Store"
+                    : "Create Store"}
+              </button>
+            </div>
+          </form>
+        </div>
       )}
 
-      <div className="dashboard-section">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Store Code</th>
-              <th>Store Name</th>
-              <th>City</th>
-              <th>State</th>
-              <th>Pincode</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
+      {/* Store Directory */}
+      <div className="stores-table-card">
+        <div className="stores-table-heading">
+          <div>
+            <h2>Store Directory</h2>
+            <p>All registered locations and their current status</p>
+          </div>
 
-          <tbody>
-            {stores.map((store) => (
-              <tr key={store.id}>
-                <td>{store.id}</td>
-                <td>{store.storeCode}</td>
-                <td>{store.name}</td>
-                <td>{store.city}</td>
-                <td>{store.state}</td>
-                <td>{store.pincode}</td>
-                <td>
-                  <span
-                    style={{
-                      color: store.active ? "#16a34a" : "#dc2626",
-                      fontWeight: 600,
-                    }}
-                  >
-                    {store.active ? "Active" : "Inactive"}
-                  </span>
-                </td>
-                <td>
-                  <button
-                    onClick={() => handleEdit(store)}
-                    disabled={!store.active}
-                  >
-                    Edit
-                  </button>
+          <span className="stores-record-count">
+            {filteredStores.length} stores
+          </span>
+        </div>
 
-                  {store.active && (
-                    <button onClick={() => handleDeactivate(store.id)}>
-                      Deactivate
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
+        {/* Search and Filter */}
+        <div className="stores-toolbar">
+          <div className="stores-search">
+            <Search size={17} />
+            <input
+              placeholder="Search store, code, city or pincode..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
 
-            {stores.length === 0 && (
-              <tr>
-                <td colSpan="8">No stores found.</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+          <select
+            className="stores-filter"
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value)}
+          >
+            <option value="All">All statuses</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+
+        {/* Loading / Error / Table */}
+        {error ? (
+          <div className="stores-message stores-error">
+            <AlertTriangle size={19} />
+            <span>{error}</span>
+            <button onClick={fetchStores}>Try again</button>
+          </div>
+        ) : loading ? (
+          <div className="stores-message">
+            <RefreshCw size={19} className="stores-spinning" />
+            Loading stores...
+          </div>
+        ) : (
+          <div className="stores-table-wrap">
+            <table className="stores-table">
+              <thead>
+                <tr>
+                  <th>STORE</th>
+                  <th>STORE CODE</th>
+                  <th>LOCATION</th>
+                  <th>PINCODE</th>
+                  <th>STATUS</th>
+                  <th>ACTIONS</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {filteredStores.map((store) => (
+                  <tr key={store.id}>
+                    <td>
+                      <div className="stores-name-cell">
+                        <div className="stores-avatar">
+                          <Building2 size={18} />
+                        </div>
+                        <div>
+                          <strong>{store.name}</strong>
+                          <span>Store #{store.id}</span>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td>
+                      <span className="stores-code">
+                        {store.storeCode}
+                      </span>
+                    </td>
+
+                    <td>
+                      <div className="stores-location-cell">
+                        <span>
+                          {store.city}, {store.state}
+                        </span>
+                        <small>{store.address}</small>
+                      </div>
+                    </td>
+
+                    <td>{store.pincode}</td>
+
+                    <td>
+                      <span
+                        className={`stores-status ${
+                          store.active ? "active" : "inactive"
+                        }`}
+                      >
+                        <span />
+                        {store.active ? "Active" : "Inactive"}
+                      </span>
+                    </td>
+
+                    <td>
+                      <div className="stores-row-actions">
+                        <button
+                          className="stores-edit-btn"
+                          onClick={() => handleEdit(store)}
+                          disabled={!store.active}
+                          title={
+                            store.active
+                              ? "Edit store"
+                              : "Inactive stores cannot be edited"
+                          }
+                        >
+                          <Pencil size={14} />
+                          Edit
+                        </button>
+
+                        {store.active ? (
+                          <button
+                            className="stores-deactivate-btn"
+                            onClick={() => handleDeactivate(store.id)}
+                            title="Deactivate store"
+                          >
+                            <Power size={14} />
+                          </button>
+                        ) : (
+                          <button
+                            className="stores-activate-btn"
+                            onClick={() => handleActivate(store.id)}
+                            title="Activate store"
+                          >
+                            <CheckCircle2 size={14} />
+                            Activate
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+
+                {filteredStores.length === 0 && (
+                  <tr>
+                    <td colSpan="6">
+                      <div className="stores-empty">
+                        <Store size={30} />
+                        <strong>No stores found</strong>
+                        <span>
+                          Try adjusting your search or status filter.
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,8 +1,19 @@
 
 import { useEffect, useState } from "react";
 import { API } from "../api";
-
-
+import {
+  ShoppingCart,
+  Package,
+  Plus,
+  Trash2,
+  Eye,
+  X,
+  CheckCircle2,
+  Clock3,
+  XCircle,
+  ClipboardList,
+  RefreshCw,
+} from "lucide-react";
 
 function Orders() {
   const [orders, setOrders] = useState([]);
@@ -142,25 +153,63 @@ function Orders() {
 
   const money = (amount) => `₹${Number(amount || 0).toFixed(2)}`;
 
+  const getStatusIcon = (status) => {
+    if (status === "COMPLETED") return <CheckCircle2 size={14} />;
+    if (status === "CANCELLED") return <XCircle size={14} />;
+    if (status === "CONFIRMED") return <CheckCircle2 size={14} />;
+    return <Clock3 size={14} />;
+  };
+
   return (
-    <div className="dashboard-content">
-      <h1>Orders</h1>
-      <p>Manage customer orders and track their status.</p>
+    <div className="dashboard-content orders-page">
+      <div className="orders-page-heading">
+        <div>
+          <span className="orders-eyebrow">SALES MANAGEMENT</span>
+          <h1>Orders</h1>
+          <p>Manage customer orders and keep track of every transaction.</p>
+        </div>
 
-      {error && <p style={styles.error}>{error}</p>}
+        <button
+          type="button"
+          className="orders-refresh-btn"
+          onClick={loadData}
+          disabled={loading}
+        >
+          <RefreshCw size={15} className={loading ? "orders-spinning" : ""} />
+          Refresh
+        </button>
+      </div>
 
-      <section style={styles.panel}>
-        <h2>Create New Order</h2>
+      {error && (
+        <div className="orders-error">
+          <XCircle size={18} />
+          <span>{error}</span>
+          <button type="button" onClick={() => setError("")} aria-label="Dismiss error">
+            <X size={16} />
+          </button>
+        </div>
+      )}
+
+      <section className="orders-panel orders-create-panel">
+        <div className="orders-panel-heading">
+          <div className="orders-heading-icon">
+            <ShoppingCart size={19} />
+          </div>
+          <div>
+            <h2>Create New Order</h2>
+            <p>Enter the customer, store and products for this order.</p>
+          </div>
+        </div>
 
         <form onSubmit={createOrder}>
-          <div style={styles.formGrid}>
-            <label style={styles.label}>
-              Customer
+          <div className="orders-form-grid">
+            <label className="orders-field">
+              <span>Customer</span>
               <select
                 value={customerId}
                 onChange={(e) => setCustomerId(e.target.value)}
                 required
-                style={styles.input}
+                className="orders-input"
               >
                 <option value="">Select customer</option>
                 {customers.map((c) => (
@@ -169,13 +218,13 @@ function Orders() {
               </select>
             </label>
 
-            <label style={styles.label}>
-              Store
+            <label className="orders-field">
+              <span>Store</span>
               <select
                 value={storeId}
                 onChange={(e) => setStoreId(e.target.value)}
                 required
-                style={styles.input}
+                className="orders-input"
               >
                 <option value="">Select store</option>
                 {stores.map((s) => (
@@ -185,94 +234,148 @@ function Orders() {
             </label>
           </div>
 
-          <h3 style={styles.subheading}>Order Items</h3>
-
-          {items.map((item, index) => (
-            <div key={index} style={styles.itemRow}>
-              <select
-                value={item.productId}
-                onChange={(e) => updateItem(index, "productId", e.target.value)}
-                required
-                style={styles.input}
-              >
-                <option value="">Select product</option>
-                {products.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} — {money(p.price)}
-                  </option>
-                ))}
-              </select>
-
-              <input
-                type="number"
-                min="1"
-                value={item.quantity}
-                onChange={(e) => updateItem(index, "quantity", e.target.value)}
-                required
-                style={styles.input}
-                placeholder="Quantity"
-              />
-
-              {items.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => removeItem(index)}
-                  style={styles.dangerButton}
-                >
-                  Remove
-                </button>
-              )}
+          <div className="orders-items-heading">
+            <div>
+              <h3>Order items</h3>
+              <p>Add one or more products to this order.</p>
             </div>
-          ))}
+            <span className="orders-item-count">
+              {items.length} {items.length === 1 ? "ITEM" : "ITEMS"}
+            </span>
+          </div>
 
-          <div style={styles.actions}>
-            <button type="button" onClick={addItem} style={styles.secondaryButton}>
-              + Add Product
+          <div className="orders-item-list">
+            {items.map((item, index) => (
+              <div className="orders-item-row" key={index}>
+                <div className="orders-item-number">
+                  {String(index + 1).padStart(2, "0")}
+                </div>
+
+                <label className="orders-field orders-product-field">
+                  <span>Product</span>
+                  <select
+                    value={item.productId}
+                    onChange={(e) =>
+                      updateItem(index, "productId", e.target.value)
+                    }
+                    required
+                    className="orders-input"
+                  >
+                    <option value="">Select product</option>
+                    {products.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} — {money(p.price)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="orders-field orders-quantity-field">
+                  <span>Quantity</span>
+                  <input
+                    type="number"
+                    min="1"
+                    value={item.quantity}
+                    onChange={(e) =>
+                      updateItem(index, "quantity", e.target.value)
+                    }
+                    required
+                    className="orders-input"
+                    placeholder="Quantity"
+                  />
+                </label>
+
+                {items.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => removeItem(index)}
+                    className="orders-remove-btn"
+                    title="Remove product"
+                    aria-label={`Remove product ${index + 1}`}
+                  >
+                    <Trash2 size={17} />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="orders-form-footer">
+            <button
+              type="button"
+              onClick={addItem}
+              className="orders-add-btn"
+            >
+              <Plus size={16} />
+              Add product
             </button>
-            <button type="submit" style={styles.primaryButton}>
-              Create Order
+
+            <button type="submit" className="orders-create-btn">
+              <ShoppingCart size={16} />
+              Create order
             </button>
           </div>
         </form>
       </section>
 
-      <section style={styles.panel}>
-        <h2>All Orders</h2>
+      <section className="orders-panel orders-list-panel">
+        <div className="orders-panel-heading orders-list-heading">
+          <div className="orders-heading-icon">
+            <ClipboardList size={19} />
+          </div>
+          <div>
+            <h2>All Orders</h2>
+            <p>Your order history and transaction details.</p>
+          </div>
+          <span className="orders-total-count">{orders.length} orders</span>
+        </div>
 
         {loading ? (
-          <p style={styles.muted}>Loading orders...</p>
+          <div className="orders-empty-state">
+            <RefreshCw size={25} className="orders-spinning" />
+            <p>Loading orders...</p>
+          </div>
         ) : orders.length === 0 ? (
-          <p style={styles.muted}>No orders found.</p>
+          <div className="orders-empty-state">
+            <Package size={30} />
+            <h3>No orders yet</h3>
+            <p>Orders will appear here once you create them.</p>
+          </div>
         ) : (
-          <div style={{ overflowX: "auto" }}>
-            <table style={styles.table}>
+          <div className="orders-table-wrap">
+            <table className="orders-table">
               <thead>
                 <tr>
-                  {["ID", "Customer", "Date", "Items", "Total", "Status", "Actions"].map((heading) => (
-                    <th key={heading} style={styles.th}>{heading}</th>
+                  {["Order ID", "Customer", "Date", "Items", "Total", "Status", "Action"].map((heading) => (
+                    <th key={heading}>{heading}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {orders.map((order) => (
                   <tr key={order.orderId}>
-                    <td style={styles.td}>#{order.orderId}</td>
-                    <td style={styles.td}>{order.customerName}</td>
-                    <td style={styles.td}>
+                    <td className="orders-id-cell">#{order.orderId}</td>
+                    <td className="orders-customer-cell">{order.customerName}</td>
+                    <td>
                       {order.orderDate
                         ? new Date(order.orderDate).toLocaleDateString()
                         : "—"}
                     </td>
-                    <td style={styles.td}>{order.items?.length || 0}</td>
-                    <td style={styles.td}>{money(order.totalAmount)}</td>
-                    <td style={styles.td}>
-                      <span style={styles.status}>{order.status}</span>
+                    <td>{order.items?.length || 0}</td>
+                    <td className="orders-total-cell">{money(order.totalAmount)}</td>
+                    <td>
+                      <span className={`orders-status orders-status-${(order.status || "pending").toLowerCase()}`}>
+                        {getStatusIcon(order.status)}
+                        {order.status}
+                      </span>
                     </td>
-                    <td style={styles.td}>
+                    <td>
                       <button
+                        type="button"
                         onClick={() => setSelectedOrder(order)}
-                        style={styles.secondaryButton}
+                        className="orders-details-btn"
                       >
+                        <Eye size={15} />
                         Details
                       </button>
                     </td>
@@ -285,153 +388,90 @@ function Orders() {
       </section>
 
       {selectedOrder && (
-        <section style={styles.panel}>
-          <div style={styles.actions}>
-            <h2>Order #{selectedOrder.orderId} Details</h2>
+        <section className="orders-panel orders-details-panel">
+          <div className="orders-details-heading">
+            <div className="orders-panel-heading">
+              <div className="orders-heading-icon">
+                <ClipboardList size={19} />
+              </div>
+              <div>
+                <h2>Order #{selectedOrder.orderId}</h2>
+                <p>Review products and update order status.</p>
+              </div>
+            </div>
+
             <button
+              type="button"
               onClick={() => setSelectedOrder(null)}
-              style={styles.dangerButton}
+              className="orders-close-btn"
+              aria-label="Close order details"
             >
-              Close
+              <X size={18} />
             </button>
           </div>
 
-          <p style={styles.detailText}><strong>Customer:</strong> {selectedOrder.customerName}</p>
-          <p style={styles.detailText}><strong>Status:</strong> {selectedOrder.status}</p>
-          <p style={styles.detailText}><strong>Total:</strong> {money(selectedOrder.totalAmount)}</p>
+          <div className="orders-detail-grid">
+            <div className="orders-detail-card">
+              <span>Customer</span>
+              <strong>{selectedOrder.customerName}</strong>
+            </div>
+            <div className="orders-detail-card">
+              <span>Current status</span>
+              <strong>
+                <span className={`orders-status orders-status-${(selectedOrder.status || "pending").toLowerCase()}`}>
+                  {getStatusIcon(selectedOrder.status)}
+                  {selectedOrder.status}
+                </span>
+              </strong>
+            </div>
+            <div className="orders-detail-card">
+              <span>Order total</span>
+              <strong className="orders-detail-total">{money(selectedOrder.totalAmount)}</strong>
+            </div>
+          </div>
 
-          <h3 style={styles.subheading}>Products</h3>
-          {selectedOrder.items?.map((item, index) => (
-            <p key={index} style={styles.detailText}>
-              {item.productName} — Qty: {item.quantity} — {money(item.subtotal)}
-            </p>
-          ))}
-
-          <div style={styles.actions}>
-            {getNextStatuses(selectedOrder.status).map((status) => (
-              <button
-                key={status}
-                onClick={() => updateStatus(selectedOrder.orderId, status)}
-                style={status === "CANCELLED" ? styles.dangerButton : styles.primaryButton}
-              >
-                {status}
-              </button>
+          <div className="orders-detail-products">
+            <h3>Products in this order</h3>
+            {selectedOrder.items?.map((item, index) => (
+              <div className="orders-detail-product" key={index}>
+                <div className="orders-product-symbol">
+                  <Package size={17} />
+                </div>
+                <div className="orders-product-info">
+                  <strong>{item.productName}</strong>
+                  <span>Quantity: {item.quantity}</span>
+                </div>
+                <strong className="orders-product-subtotal">{money(item.subtotal)}</strong>
+              </div>
             ))}
           </div>
+
+          {getNextStatuses(selectedOrder.status).length > 0 && (
+            <div className="orders-status-actions">
+              <span>Update order status</span>
+              <div>
+                {getNextStatuses(selectedOrder.status).map((status) => (
+                  <button
+                    type="button"
+                    key={status}
+                    onClick={() => updateStatus(selectedOrder.orderId, status)}
+                    className={
+                      status === "CANCELLED"
+                        ? "orders-cancel-btn"
+                        : "orders-confirm-btn"
+                    }
+                  >
+                    {status === "CANCELLED" ? <XCircle size={15} /> : <CheckCircle2 size={15} />}
+                    {status}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
       )}
     </div>
   );
 }
-
-const styles = {
-  panel: {
-    background: "#151d2d",
-    color: "#e5e7eb",
-    padding: "22px",
-    borderRadius: "12px",
-    marginTop: "22px",
-    border: "1px solid #293449",
-    boxShadow: "0 4px 15px rgba(0,0,0,0.2)",
-  },
-  label: {
-    color: "#cbd5e1",
-    display: "block",
-  },
-  formGrid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-    gap: "16px",
-    margin: "16px 0",
-  },
-  itemRow: {
-    display: "grid",
-    gridTemplateColumns: "2fr 1fr auto",
-    gap: "10px",
-    margin: "12px 0",
-  },
-  input: {
-    width: "100%",
-    padding: "11px",
-    background: "#0b1220",
-    color: "#e5e7eb",
-    border: "1px solid #374151",
-    borderRadius: "7px",
-    marginTop: "6px",
-    boxSizing: "border-box",
-  },
-  actions: {
-    display: "flex",
-    flexWrap: "wrap",
-    gap: "10px",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginTop: "16px",
-  },
-  primaryButton: {
-    background: "#7654d6",
-    color: "#fff",
-    border: "none",
-    padding: "10px 16px",
-    borderRadius: "7px",
-  },
-  secondaryButton: {
-    background: "#30264f",
-    color: "#c4b5fd",
-    border: "1px solid #59458c",
-    padding: "9px 13px",
-    borderRadius: "7px",
-  },
-  dangerButton: {
-    background: "#451f2a",
-    color: "#fca5a5",
-    border: "1px solid #7f2939",
-    padding: "9px 13px",
-    borderRadius: "7px",
-  },
-  table: {
-    width: "100%",
-    borderCollapse: "collapse",
-    textAlign: "left",
-  },
-  th: {
-    color: "#a78bfa",
-    padding: "13px",
-    borderBottom: "1px solid #374151",
-    textAlign: "left",
-  },
-  td: {
-    color: "#e5e7eb",
-    padding: "13px",
-    borderBottom: "1px solid #293449",
-  },
-  status: {
-    background: "#30264f",
-    color: "#c4b5fd",
-    padding: "5px 9px",
-    borderRadius: "20px",
-    fontSize: "12px",
-  },
-  subheading: {
-    color: "#e5e7eb",
-    marginTop: "18px",
-  },
-  detailText: {
-    color: "#cbd5e1",
-    marginTop: "10px",
-  },
-  muted: {
-    color: "#94a3b8",
-    marginTop: "12px",
-  },
-  error: {
-    color: "#fca5a5",
-    background: "#451f2a",
-    border: "1px solid #7f2939",
-    padding: "12px",
-    borderRadius: "8px",
-    margin: "12px 0",
-  },
-};
 
 export default Orders;

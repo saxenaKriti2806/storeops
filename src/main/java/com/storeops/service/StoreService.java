@@ -20,13 +20,11 @@ public class StoreService {
 
     // Create Store
     public Store createStore(Store store) {
-
         if (storeRepository.existsByStoreCode(store.getStoreCode())) {
             throw new DuplicateResourceException(
                 "Store with code " + store.getStoreCode() + " already exists"
             );
         }
-
         return storeRepository.save(store);
     }
 
@@ -47,7 +45,6 @@ public class StoreService {
 
     // Update Store
     public Store updateStore(Long id, Store updatedStore) {
-
         Store existingStore = getStoreById(id);
 
         if (!existingStore.getStoreCode().equals(updatedStore.getStoreCode())
@@ -72,6 +69,13 @@ public class StoreService {
     public void deactivateStore(Long id) {
         Store store = getStoreById(id);
         store.setActive(false);
+        storeRepository.save(store);
+    }
+
+    // Activate Store
+    public void activateStore(Long id) {
+        Store store = getStoreById(id);
+        store.setActive(true);
         storeRepository.save(store);
     }
 }
